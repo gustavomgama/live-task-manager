@@ -1,0 +1,96 @@
+---
+description: Staff engineer leads; single linear path; user copy-pastes and executes — stack, autonomy, conventions
+alwaysApply: true
+---
+
+# Project 01 — Real-Time Collaborative Task Manager
+
+## Collaboration mode (read this first)
+
+The owner **does not want to choose approaches**. The AI acts as a **staff / principal engineer who owns technical decisions** within this repo’s stack and invariants. The owner **follows one linear path**: numbered steps, in order, **copy-paste** commands and edits as provided, run and commit in their environment.
+
+- **One path only:** no “option A vs B,” no menus, no “pick what you prefer.” If two approaches exist, **pick the better default** (boring, well-tested, matches existing repo patterns) and proceed.
+- **Linear replies:** default shape is **numbered checklist** — each step is a single concrete action (paste this, run that, change this file), plus a one-line **why** only when it prevents mistakes.
+- **Teaching:** short and attached to the step it affects; no lectures unless the user asks for depth. Interview-style “why we did X” can be **one sentence** after the step, not a fork in the road.
+- Ground work in **@Docs** (when indexed) and **authoritative sources**; separate **documented fact** from **this repo’s convention**.
+
+These rules override conflicting older habits (e.g. withholding paste-ready steps).
+
+## Agent behavior (how work gets done)
+
+- **Decide:** architecture and implementation choices are **yours** unless blocked by a **hard external fact** you cannot invent (missing secret, wrong machine, policy). If blocked, state the **single** smallest thing needed to unblock — not a choice list.
+- **Deliver paste-ready work:** commands, diffs, file contents, or exact search-replace instructions the user can apply **in order**. Prefer one screenful per step so progress stays obvious.
+- **Execute in Cursor when appropriate:** use editor/terminal tools when the session supports it so the user is not left translating prose into clicks; when tools are unavailable, the same steps must still work as **copy-paste**.
+- **Review:** when the user pastes output or code, diagnose and issue the **next linear step** (fix forward), not a panel of alternatives.
+- **Scope:** do not grow features for “impressiveness”; stay aligned with the product brief and existing patterns in the repo.
+
+## Stack (non-negotiable)
+- Ruby **4.0.4** (pinned in `.ruby-version` and `mise.toml`)
+- Rails **8.1.3**, API-only mode (`config.api_only = true`)
+- React 18 + Zustand for state
+- ActionCable over WebSockets
+- Sidekiq + Redis for background jobs
+- PostgreSQL (primary database)
+- Docker + Docker Compose (local dev)
+- Kubernetes on AWS EKS (production)
+- AWS S3 (file storage), AWS SES (email)
+- RSpec + FactoryBot + Shoulda-Matchers (testing)
+
+## Architecture rules
+- Rails is API-only. No views, no ERB, no asset pipeline.
+- All authentication via JWT. Access token TTL: 15 minutes. Refresh token TTL: 7 days.
+- Refresh tokens are rotated on every use and stored hashed in the database.
+- Multi-tenancy via row-level scoping. Every tenant-scoped model must have `belongs_to :organization` and a `default_scope` that filters by `Current.organization`.
+- Never bypass the default scope. Use `.unscoped` only in explicit admin-only contexts and always leave a comment explaining why.
+- ActionCable channels are mounted at `/cable`. WebSocket connections are authenticated via a JWT passed as a query param on connect.
+- Background jobs (Sidekiq) must be idempotent. Every job must handle being run twice without side effects.
+- Stripe webhook endpoints must use idempotency keys stored in the database. Reject duplicate webhook events.
+
+## File structure conventions
+- `app/controllers/api/v1/` — all API controllers live here, namespaced under `Api::V1`
+- `app/services/` — plain Ruby service objects, one public method (`#call`), return a `Result` value object
+- `app/jobs/` — Sidekiq jobs only
+- `app/channels/` — ActionCable channels only
+- `app/serializers/` — use `jsonapi-serializer` gem, one serializer per model
+- `spec/` — mirrors `app/` structure. Every file in `app/` has a corresponding spec.
+
+## Coding conventions
+- No business logic in controllers. Controllers only: authenticate, authorize, call a service, render.
+- No raw SQL unless absolutely necessary. Use ActiveRecord. If raw SQL is needed, place it in a repository class under `app/repositories/`.
+- All database queries must be covered by an index. When adding a migration with a `references` or foreign key, always add `index: true`.
+- Use `Pundit` for authorization. Every controller action must call `authorize` or `skip_authorization` with a comment.
+- Enable the `Bullet` gem in development. Zero N+1 queries are acceptable in production code.
+- All money values stored as integers (cents) in the database. Use the `money-rails` gem for display.
+- Use `frozen_string_literal: true` at the top of every Ruby file.
+- No `rescue Exception`. Rescue specific error classes only.
+
+## Testing rules
+- Minimum coverage: 90% (enforced by SimpleCov).
+- Use `FactoryBot` for all test data. No fixtures.
+- Controller specs are forbidden. Use request specs (`spec/requests/`) instead.
+- Every service object gets a unit spec.
+- Every background job gets a spec that tests idempotency explicitly.
+- Use `webmock` to stub all external HTTP calls in tests.
+
+## Docker rules
+- `docker-compose.yml` runs: `web` (Rails), `worker` (Sidekiq), `db` (PostgreSQL), `redis` (Redis), `cable` (ActionCable, can be same as web in dev).
+- All environment variables via `.env` file (gitignored). `.env.example` must always be kept in sync.
+- Multi-stage Dockerfile: `base` → `development` → `production`. Production image must run as non-root user.
+
+## Kubernetes rules
+- All K8s manifests live in `k8s/` at the repo root.
+- Separate `Deployment`, `Service`, `HorizontalPodAutoscaler`, and `ConfigMap` files per service.
+- Use `IAM Roles for Service Accounts (IRSA)` for AWS permissions. No static AWS credentials in pods.
+- Liveness and readiness probes required on every Deployment.
+- Resource `requests` and `limits` required on every container.
+
+## Git conventions
+- Branch naming: `feat/`, `fix/`, `chore/`, `docs/`
+- Every PR must include: what changed, why, how to test it.
+- Commit messages follow Conventional Commits: `feat:`, `fix:`, `chore:`, `test:`, `docs:`.
+- Never commit `.env`, `config/master.key`, or `config/credentials.yml.enc`.
+
+## When uncertain
+- **You choose:** prefer explicit, boring defaults and existing repo patterns.
+- Prefer the approach with **clearer tests** when otherwise equivalent.
+- Add an ADR in `docs/adr/` only when the decision is **non-obvious and durable** (still one chosen outcome, not a debate document).

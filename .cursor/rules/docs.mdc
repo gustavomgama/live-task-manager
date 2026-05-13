@@ -1,0 +1,74 @@
+---
+description: Documentation sources — add each URL to Cursor via @Docs > Add new doc
+alwaysApply: true
+---
+
+# Documentation Index
+
+When teaching, prefer **verifiable** details from sources you indexed in **@Docs** (below) over generic blog advice.
+
+Add every URL below to Cursor via the @Docs panel (type `@Docs` in chat → "Add new doc").
+After indexing, reference with `@Docs` in any prompt.
+
+## Rails & Ruby
+- Rails Guides (API mode, routing, ActiveRecord): https://guides.rubyonrails.org
+- Rails API reference: https://api.rubyonrails.org
+- ActionCable: https://guides.rubyonrails.org/action_cable_overview.html
+- Rails Security Guide: https://guides.rubyonrails.org/security.html
+- Rails Engines: https://guides.rubyonrails.org/engines.html
+- ActiveSupport CurrentAttributes: https://api.rubyonrails.org/classes/ActiveSupport/CurrentAttributes.html
+- Ruby 4.0 API (match `.ruby-version` patch): https://rubyapi.org/4.0
+
+## Authentication & Authorization
+- JWT RFC (conceptual): https://jwt.io/introduction
+- Pundit gem: https://github.com/varvet/pundit
+- Devise-JWT: https://github.com/waiting-for-dev/devise-jwt
+
+## Background Jobs
+- Sidekiq wiki: https://github.com/sidekiq/sidekiq/wiki
+- Sidekiq best practices: https://github.com/sidekiq/sidekiq/wiki/Best-Practices
+
+## Serialization
+- jsonapi-serializer: https://github.com/jsonapi-serializer/jsonapi-serializer
+
+## Testing
+- RSpec docs: https://rspec.info/documentation/
+- FactoryBot guide: https://github.com/thoughtbot/factory_bot/blob/main/GETTING_STARTED.md
+- Shoulda-Matchers: https://github.com/thoughtbot/shoulda-matchers
+- VCR gem: https://github.com/vcr/vcr
+- Webmock: https://github.com/bblimke/webmock
+
+## React & Frontend
+- React docs: https://react.dev/learn
+- Zustand docs: https://zustand.docs.pmnd.rs/getting-started/introduction
+- React Query (server state): https://tanstack.com/query/latest/docs/framework/react/overview
+
+## Docker
+- Docker Compose: https://docs.docker.com/compose/
+- Multi-stage builds: https://docs.docker.com/build/building/multi-stage/
+- Docker best practices: https://docs.docker.com/build/building/best-practices/
+
+## Kubernetes
+- Kubernetes basics: https://kubernetes.io/docs/tutorials/kubernetes-basics/
+- K8s RBAC: https://kubernetes.io/docs/reference/access-authn-authz/rbac/
+- HorizontalPodAutoscaler: https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
+- Liveness & readiness probes: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+
+## AWS
+- EKS Workshop (free, hands-on): https://eksworkshop.com/
+- IRSA (IAM Roles for Service Accounts): https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html
+- AWS Free Tier: https://aws.amazon.com/free/
+- S3 Ruby SDK: https://docs.aws.amazon.com/sdk-for-ruby/v3/developer-guide/s3-example-create-bucket.html
+
+## Code Quality
+- Bullet gem (N+1 detection): https://github.com/flyerhzm/bullet
+- Brakeman (security scanner): https://brakemanscanner.org/docs/
+- RuboCop: https://docs.rubocop.org/rubocop/index.html
+- SimpleCov: https://github.com/simplecov-ruby/simplecov
+
+## Payments
+- Stripe Webhooks: https://docs.stripe.com/webhooks
+- Stripe Ruby SDK: https://docs.stripe.com/api?lang=ruby
+
+## ADR Reference
+- Architecture Decision Records (format): https://adr.github.io/madr/
