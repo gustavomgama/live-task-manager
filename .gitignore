@@ -1,0 +1,24 @@
+# Secrets and local env (never commit)
+/config/master.key
+/.env
+/.env.*
+!/.env.example
+
+# Dependencies and build artifacts
+/node_modules
+/yarn-error.log
+
+# Logs and temp files
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+
+# Storage (uploads, etc.)
+/storage/*
+!/storage/.keep
+!/storage/.gitkeep
+
+# Misc
+*.swp
+.DS_Store
