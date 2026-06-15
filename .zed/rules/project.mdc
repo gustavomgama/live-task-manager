@@ -5,18 +5,42 @@ alwaysApply: true
 
 # Project context
 
-Multi-tenant **real-time collaborative task manager** (SaaS).
+Multi-tenant **real-time collaborative task manager** (SaaS, in development).
 
-## Stack (target)
+## Target stack
 
-Ruby **4.0.4**, Rails **8.1.3** **API-only**, PostgreSQL, ActionCable, Sidekiq + Redis, React + Zustand, JWT (refresh rotation), Stripe webhooks, Docker/K8s, S3/SES, RSpec + FactoryBot.
+Rails **8.1.3** **API-only**, PostgreSQL, ActionCable, Sidekiq + Redis, React **19** + Vite + Zustand, JWT (refresh rotation), Stripe webhooks, Docker/K8s, S3/SES, RSpec + FactoryBot.
+
+## Current implementation status
+
+### Auth (implemented)
+- JWT HS256, 15-min access, 7-day refresh
+- Refresh tokens: SHA256 digests stored in DB, rotated on each use (parent_digest chain)
+- Register creates Organization + User atomically
+- Login, logout, refresh all tested
+
+### API (implemented)
+- Task CRUD under `/api/v1/tasks` with Pundit authorization
+- Org-scoped via Current.attributes + default_scope
+- Optimistic locking on tasks (lock_version)
+
+### Real-time (not yet implemented)
+- cable.yml configured (async dev, solid_cable prod)
+- No channels or broadcasts exist yet
+
+### Frontend (skeleton only)
+- React 19 + Vite, no additional dependencies
+- No routing, no API client, no state management
+- Zustand planned for state
 
 ## Invariants
 
 1. **Tenancy:** Every read/write is scoped to the current tenant (row-level); never leak cross-tenant data in queries, serializers, or ActionCable channels.
 2. **Webhooks:** Use idempotency keys and safe replays; return quickly and defer work to jobs when appropriate.
-3. **Concurrency:** Use optimistic locking on task (or domain) updates where conflicts are possible.
+3. **Concurrency:** Use optimistic locking on task updates where conflicts are possible.
 4. **Real-time:** Design channels and broadcasts so they work with **multiple app instances** (no in-memory-only state for shared truth).
+5. **`# frozen_string_literal: true`** at the top of every Ruby file.
+6. **90% SimpleCov minimum** — run tests before every commit.
 
 ## Agent behavior
 

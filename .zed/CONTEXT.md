@@ -1,37 +1,74 @@
 # Task manager — agent context
 
-Use this file for **stable facts** the whole repo should respect. Keep it short; put detailed patterns in `.zed/rules/*.mdc`.
+Use this file for **stable facts** the whole repo should respect.
 
 ## How this repo is used
 
 - **Follow-along, portfolio-style** work: learning depth and a credible portfolio piece, not novelty chasing.
-- The owner **does not want to make technical decisions** or choose between approaches. The AI **decides** (within stack + invariants), outputs **one linear path** (numbered steps), and gives **copy-paste** commands and edits; the owner executes in order.
+- The owner **does not want to make technical decisions**. The AI **decides** (within stack + invariants), outputs **one linear path** (numbered steps), and gives **copy-paste** commands and edits; the owner executes in order.
 - Teaching stays **short** and tied to the step; deeper theory only on request.
 - Lean on **@Docs** (indexed) and **verifiable facts** (official guides, RFCs, gem READMEs). Prefer **boring, production-typical** habits (security, tenancy, tests, ops).
 
 ## Product
 
-Real-time collaborative task manager, **multi-tenant SaaS**.
+Real-time collaborative task manager, **multi-tenant SaaS** (in development).
 
 ## Stack
 
-- **Backend:** Ruby **4.0.4**, Rails **8.1.3**, PostgreSQL, Sidekiq, Redis
-- **Frontend:** React
-- **Auth:** JWT with refresh token rotation
+### In use (implemented in this repo)
+- **Backend:** Ruby 4.0.4, Rails 8.1.3 API-only, PostgreSQL, Sidekiq, Redis
+- **Auth:** Custom JWT with refresh token rotation (HS256, 15-min access, 7-day refresh tokens stored as SHA256 digests)
+- **Authz:** Pundit (TaskPolicy only; base ApplicationPolicy denies all by default)
+- **Service layer:** Plain Ruby service objects returning `Result` (success?/data/error)
+- **Multi-tenancy:** Row-level via `Current.organization` + `default_scope`
+- **CORS:** rack-cors, allows localhost:5173
+- **Tests:** RSpec 89 examples, 97% line coverage
+- **Containers:** Dockerfile (multi-stage production) + Dockerfile.dev
+- **Orchestration:** docker-compose.yml (web, worker, cable, db, redis)
+- **Frontend:** React 19 + Vite (skeleton only, no routing or API client yet)
+
+### Planned (target stack, not yet implemented)
+- **Frontend state:** Zustand
 - **Payments:** Stripe webhooks (idempotency keys)
-- **Infra:** Docker Compose, Kubernetes (EKS), AWS S3 + SES
-- **Tests:** RSpec, FactoryBot
+- **Infra:** Kubernetes (EKS), AWS S3 + SES
+- **Serializers:** jsonapi-serializer
 
 ## Non-negotiables
 
 - Multi-tenancy: **row-level scoping** (every query scoped to tenant)
 - Webhooks: **idempotent** handlers (Stripe and similar)
-- Tasks: **optimistic locking** where applicable
+- Tasks: **optimistic locking** (`lock_version`)
 - Watch **N+1** (Bullet in dev), job **retries**, WS scaling across pods
+- `# frozen_string_literal: true` at top of every Ruby file
+- 90% minimum coverage (SimpleCov)
+
+## Current project state
+
+### Implemented
+- Auth: register, login, refresh (token rotation), logout — all with request specs
+- Task CRUD: index (policy_scoped), show, create, update, destroy — all with request specs
+- Models: Organization, User (has_secure_password), RefreshToken, Task (status/priority enums, lock_version)
+- Services: JwtService, RegisterService, LoginService, RefreshService, LogoutService
+- Policies: ApplicationPolicy (base), TaskPolicy
+- Multi-tenancy: default_scope on User and Task, unscoped lookups in auth flow
+- CORS, Sidekiq config, production Redis cache store
+
+### Not yet implemented
+- ActionCable channels (real-time collaboration)
+- Serializers (raw `render json:` used everywhere)
+- Task filtering/pagination on index
+- User management (profile, password change)
+- Organization management (update, member listing)
+- Role/permission system within orgs
+- Background jobs
+- Stripe integration
+- Frontend beyond bare skeleton
+- K8s manifests
+- Seed data
 
 ## Where to look
 
 - **Conventions, stack, and collaboration mode:** `.zed/rules/main.mdc`
 - **Doc URLs to add under @Docs:** `.zed/rules/docs.mdc`
 - **Product invariants (short):** `.zed/rules/project.mdc`
-- **Chat workflows (slash commands):** `.zed/commands/` — type **`/`** and choose **`start-project`** or **`continue-project`** for session bootstrap prompts
+- **Chat workflows (slash commands):** `.zed/commands/` — type `/` and choose **`start-project`** or **`continue-project`** for session bootstrap prompts
