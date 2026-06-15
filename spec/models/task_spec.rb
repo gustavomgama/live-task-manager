@@ -51,4 +51,29 @@ RSpec.describe Task, type: :model do
   describe "factory" do
     it { is_expected.to be_valid }
   end
+
+  describe "broadcasts" do
+    let(:user) { create(:user) }
+    let(:org) { user.organization }
+
+    it "broadcasts on create" do
+      expect {
+        create(:task, organization: org, author: user)
+      }.to have_broadcasted_to("tasks:org_#{org.id}")
+    end
+
+    it "broadcasts on update" do
+      task = create(:task, organization: org, author: user)
+      expect {
+        task.update!(title: "Updated")
+      }.to have_broadcasted_to("tasks:org_#{org.id}")
+    end
+
+    it "broadcasts on destroy" do
+      task = create(:task, organization: org, author: user)
+      expect {
+        task.destroy!
+      }.to have_broadcasted_to("tasks:org_#{org.id}")
+    end
+  end
 end

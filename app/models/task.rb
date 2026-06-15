@@ -32,6 +32,8 @@
 #  fk_rails_...  (organization_id => organizations.id)
 #
 class Task < ApplicationRecord
+  include TaskBroadcastable
+
   belongs_to :organization
   belongs_to :author, class_name: "User"
   belongs_to :assigned_to, class_name: "User", optional: true
