@@ -50,14 +50,14 @@ These rules override conflicting older habits (e.g. withholding paste-ready step
 - `app/controllers/api/v1/` — all API controllers, namespaced `Api::V1`
 - `app/services/` — plain Ruby service objects, one public method (`#call`), return a `Result` value object (Struct with success?, data, error)
 - `app/services/auth/` — auth-specific services (register, login, refresh, logout)
-- `app/policies/` — Pundit policies (ApplicationPolicy, TaskPolicy)
+- `app/policies/` — Pundit policies (ApplicationPolicy, TaskPolicy, OrganizationPolicy)
 - `app/models/` — ActiveRecord models with CurrentAttributes tenant scoping
 - `app/jobs/` — Sidekiq jobs (planned; only ApplicationJob base class exists)
-- `app/channels/` — ActionCable channels (planned)
-- `app/serializers/` — jsonapi-serializer (planned)
+- `app/channels/` — ActionCable channels (TaskChannel, Connection with JWT auth)
+- `app/serializers/` — jsonapi-serializer (Task, User, Organization)
 - `app/repositories/` — raw SQL repository classes (only if needed)
 - `spec/` — mirrors `app/` structure. Every file in `app/` has a corresponding spec.
-- `frontend/` — React 19 + Vite SPA (skeleton only)
+- `frontend/` — React 19 + Vite SPA (routing, API client, auth context, login/register/task-list pages)
 - `k8s/` — Kubernetes manifests (planned)
 
 ## Coding conventions

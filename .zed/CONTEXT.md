@@ -27,7 +27,7 @@ Real-time collaborative task manager, **multi-tenant SaaS** (in development).
 - **Tests:** RSpec 126 examples, 97.45% line coverage
 - **Containers:** Dockerfile (multi-stage production) + Dockerfile.dev
 - **Orchestration:** docker-compose.yml (web, worker, cable, db, redis)
-- **Frontend:** React 19 + Vite (skeleton only, no routing or API client yet)
+- **Frontend:** React 19 + Vite with react-router-dom, API client (auto-refresh), auth context, login/register/task-list pages
 
 ### Planned (target stack, not yet implemented)
 - **Frontend state:** Zustand
@@ -65,7 +65,7 @@ Real-time collaborative task manager, **multi-tenant SaaS** (in development).
 - Role/permission system within orgs (invitations, admin/member roles)
 - Background jobs (task reminders, overdue cleanup)
 - Stripe integration
-- Frontend beyond bare skeleton (no routing, API client, or state management)
+- Frontend state management (Zustand)
 - K8s manifests
 
 ## Where to look
