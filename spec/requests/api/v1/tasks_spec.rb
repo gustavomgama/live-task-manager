@@ -29,6 +29,41 @@ RSpec.describe "Api::V1::Tasks", type: :request do
       get "/api/v1/tasks", headers: headers
       expect(json["data"].size).to eq(1)
     end
+
+    it "includes pagination metadata" do
+      get "/api/v1/tasks", headers: headers
+      expect(json["meta"]).to include("page", "limit", "count", "pages")
+      expect(json["meta"]["count"]).to eq(1)
+    end
+
+    it "filters by status" do
+      create(:task, organization: user.organization, author: user, status: :done)
+      get "/api/v1/tasks", headers: headers, params: { status: "done" }
+      expect(json["data"].size).to eq(1)
+      expect(json["data"].first["attributes"]["status"]).to eq("done")
+    end
+
+    it "filters by priority" do
+      create(:task, organization: user.organization, author: user, priority: :high)
+      get "/api/v1/tasks", headers: headers, params: { priority: "high" }
+      expect(json["data"].size).to eq(1)
+      expect(json["data"].first["attributes"]["priority"]).to eq("high")
+    end
+
+    it "filters by assigned_to_id" do
+      assigned = create(:user, organization: user.organization)
+      create(:task, organization: user.organization, author: user, assigned_to: assigned)
+      get "/api/v1/tasks", headers: headers, params: { assigned_to_id: assigned.id }
+      expect(json["data"].size).to eq(1)
+      expect(json["data"].first["relationships"]["assigned_to"]["data"]["id"]).to eq(assigned.id.to_s)
+    end
+
+    it "searches by title" do
+      create(:task, organization: user.organization, author: user, title: "Special report")
+      get "/api/v1/tasks", headers: headers, params: { q: "Special" }
+      expect(json["data"].size).to eq(1)
+      expect(json["data"].first["attributes"]["title"]).to eq("Special report")
+    end
   end
 
   describe "GET /api/v1/tasks/:id" do

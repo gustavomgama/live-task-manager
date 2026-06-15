@@ -6,7 +6,23 @@ module Api
 
       def index
         tasks = policy_scope(Task)
-        render json: TaskSerializer.new(tasks, include: [:author, :assigned_to])
+        tasks = filter_by_status(tasks)
+        tasks = filter_by_priority(tasks)
+        tasks = filter_by_assigned(tasks)
+        tasks = filter_by_due_date(tasks)
+        tasks = filter_by_search(tasks)
+        tasks = tasks.order(created_at: :desc)
+
+        pagy = Pagy::Offset.new(
+          count: tasks.count,
+          limit: params.fetch(:limit, 20).to_i.clamp(1, 100),
+          page: params.fetch(:page, 1).to_i
+        )
+        records = pagy.records(tasks)
+
+        render json: TaskSerializer.new(records, include: [:author, :assigned_to])
+                               .serializable_hash
+                               .merge(meta: pagy_metadata(pagy))
       end
 
       def show
@@ -41,6 +57,37 @@ module Api
 
       def set_task
         @task = Task.find(params[:id])
+      end
+
+      def filter_by_status(tasks)
+        params[:status].present? ? tasks.where(status: params[:status]) : tasks
+      end
+
+      def filter_by_priority(tasks)
+        params[:priority].present? ? tasks.where(priority: params[:priority]) : tasks
+      end
+
+      def filter_by_assigned(tasks)
+        params[:assigned_to_id].present? ? tasks.where(assigned_to_id: params[:assigned_to_id]) : tasks
+      end
+
+      def filter_by_due_date(tasks)
+        return tasks unless params[:due_date].present?
+
+        tasks.where(due_date: params[:due_date])
+      end
+
+      def filter_by_search(tasks)
+        params[:q].present? ? tasks.where("title ILIKE ?", "%#{params[:q]}%") : tasks
+      end
+
+      def pagy_metadata(pagy)
+        {
+          page: pagy.page,
+          limit: pagy.limit,
+          count: pagy.count,
+          pages: pagy.pages
+        }
       end
     end
   end
