@@ -1,5 +1,5 @@
 ---
-description: Documentation sources — add each URL to Cursor via @Docs > Add new doc
+description: Documentation sources — add each URL to Zed via @Docs > Add new doc
 alwaysApply: true
 ---
 
@@ -7,7 +7,7 @@ alwaysApply: true
 
 When teaching, prefer **verifiable** details from sources you indexed in **@Docs** (below) over generic blog advice.
 
-Add every URL below to Cursor via the @Docs panel (type `@Docs` in chat → "Add new doc").
+Add every URL below to Zed via the @Docs panel (type `@Docs` in chat → "Add new doc").
 After indexing, reference with `@Docs` in any prompt.
 
 ## Rails & Ruby

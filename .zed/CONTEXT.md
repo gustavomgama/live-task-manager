@@ -1,6 +1,6 @@
 # Task manager — agent context
 
-Use this file for **stable facts** the whole repo should respect. Keep it short; put detailed patterns in `.cursor/rules/*.mdc`.
+Use this file for **stable facts** the whole repo should respect. Keep it short; put detailed patterns in `.zed/rules/*.mdc`.
 
 ## How this repo is used
 
@@ -31,7 +31,7 @@ Real-time collaborative task manager, **multi-tenant SaaS**.
 
 ## Where to look
 
-- **Conventions, stack, and collaboration mode:** `.cursor/rules/main.mdc`
-- **Doc URLs to add under @Docs:** `.cursor/rules/docs.mdc`
-- **Product invariants (short):** `.cursor/rules/project.mdc`
-- **Chat workflows (slash commands):** `.cursor/commands/` — type **`/`** and choose **`start-project`** or **`continue-project`** for session bootstrap prompts
+- **Conventions, stack, and collaboration mode:** `.zed/rules/main.mdc`
+- **Doc URLs to add under @Docs:** `.zed/rules/docs.mdc`
+- **Product invariants (short):** `.zed/rules/project.mdc`
+- **Chat workflows (slash commands):** `.zed/commands/` — type **`/`** and choose **`start-project`** or **`continue-project`** for session bootstrap prompts

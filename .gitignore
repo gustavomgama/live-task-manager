@@ -22,3 +22,7 @@
 # Misc
 *.swp
 .DS_Store
+
+# Test artifacts
+/coverage
+/spec/examples.txt

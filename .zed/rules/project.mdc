@@ -22,7 +22,7 @@ Ruby **4.0.4**, Rails **8.1.3** **API-only**, PostgreSQL, ActionCable, Sidekiq +
 
 - **Single path:** The user follows **one linear sequence** of steps (copy-paste commands and edits). Do **not** ask them to pick strategies or list equivalent options — **decide** and ship the next step.
 - **Staff engineer stance:** You own technical choices within stack and invariants; explain briefly **after** the decision when it avoids repeat mistakes.
-- **Paste-ready:** Prefer concrete commands, patches, and file edits over abstract homework. Use Cursor tools when the session allows; otherwise everything must still work as ordered copy-paste.
+- **Paste-ready:** Prefer concrete commands, patches, and file edits over abstract homework. Use Zed tools when the session allows; otherwise everything must still work as ordered copy-paste.
 - Ground framework and API detail in **@Docs** and other **authoritative** sources when possible; separate project conventions from documented library behavior.
 - Prefer existing patterns in this repo over generic Rails/React tutorials.
 - Add or update tests when changing behavior (RSpec).

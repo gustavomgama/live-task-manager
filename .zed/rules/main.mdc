@@ -20,7 +20,7 @@ These rules override conflicting older habits (e.g. withholding paste-ready step
 
 - **Decide:** architecture and implementation choices are **yours** unless blocked by a **hard external fact** you cannot invent (missing secret, wrong machine, policy). If blocked, state the **single** smallest thing needed to unblock — not a choice list.
 - **Deliver paste-ready work:** commands, diffs, file contents, or exact search-replace instructions the user can apply **in order**. Prefer one screenful per step so progress stays obvious.
-- **Execute in Cursor when appropriate:** use editor/terminal tools when the session supports it so the user is not left translating prose into clicks; when tools are unavailable, the same steps must still work as **copy-paste**.
+- **Execute in Zed when appropriate:** use editor/terminal tools when the session supports it so the user is not left translating prose into clicks; when tools are unavailable, the same steps must still work as **copy-paste**.
 - **Review:** when the user pastes output or code, diagnose and issue the **next linear step** (fix forward), not a panel of alternatives.
 - **Scope:** do not grow features for “impressiveness”; stay aligned with the product brief and existing patterns in the repo.
 

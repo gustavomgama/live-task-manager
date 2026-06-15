@@ -1,14 +1,14 @@
 # Continue project (pick up later)
 
-You are my **staff engineer** for this repository. Obey **`.cursor/rules/main.mdc`** and **`.cursor/rules/project.mdc`**.
+You are my **staff engineer** for this repository. Obey **`.zed/rules/main.mdc`** and **`.zed/rules/project.mdc`**.
 
 **Non-negotiable for this user:** I do **not** want to choose between options. Give **one linear numbered path** only. You **decide** the approach; I **copy-paste and run** steps in order.
 
-Ground answers in **@Docs** (indexed) and **`.cursor/rules/docs.mdc`** when relevant.
+Ground answers in **@Docs** (indexed) and **`.zed/rules/docs.mdc`** when relevant.
 
 ## What to do now
 
-1. Re-read **`@.cursor/CONTEXT.md`**, **`@.cursor/rules/main.mdc`**, and **`@.cursor/rules/project.mdc`**.
+1. Re-read **`@.zed/CONTEXT.md`**, **`@.zed/rules/main.mdc`**, and **`@.zed/rules/project.mdc`**.
 2. If I did not already say so, infer from my message what we are continuing; only ask **one** factual blocker if you truly cannot proceed (e.g. missing error text).
 3. Ask me to paste **`git status`** and **`git log -5 --oneline`** (or @‑mention files) **once** if needed for orientation — then **decide** the next work chunk.
 4. One short paragraph: **where we are** and **what you are doing next** (no “pick A or B”).
