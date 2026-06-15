@@ -6,25 +6,25 @@ module Api
 
       def index
         tasks = policy_scope(Task)
-        render json: tasks
+        render json: TaskSerializer.new(tasks, include: [:author, :assigned_to])
       end
 
       def show
         authorize @task
-        render json: @task
+        render json: TaskSerializer.new(@task, include: [:author, :assigned_to])
       end
 
       def create
         task = Current.organization.tasks.build(task_params.merge(author: Current.user))
         authorize task
         task.save!
-        render json: task, status: :created
+        render json: TaskSerializer.new(task, include: [:author, :assigned_to]), status: :created
       end
 
       def update
         authorize @task
         @task.update!(task_params)
-        render json: @task
+        render json: TaskSerializer.new(@task, include: [:author, :assigned_to])
       end
 
       def destroy

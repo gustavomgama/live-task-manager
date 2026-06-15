@@ -19,7 +19,7 @@ RSpec.describe "Api::V1::Tasks", type: :request do
     it "returns the user's tasks" do
       get "/api/v1/tasks", headers: headers
       expect(response).to have_http_status(:ok)
-      expect(json.size).to eq(1)
+      expect(json["data"].size).to eq(1)
     end
 
     it "does not include other orgs' tasks" do
@@ -27,7 +27,7 @@ RSpec.describe "Api::V1::Tasks", type: :request do
       other_user = create(:user, organization: other_org)
       create(:task, organization: other_org, author: other_user)
       get "/api/v1/tasks", headers: headers
-      expect(json.size).to eq(1)
+      expect(json["data"].size).to eq(1)
     end
   end
 
@@ -37,7 +37,7 @@ RSpec.describe "Api::V1::Tasks", type: :request do
     it "returns the task" do
       get "/api/v1/tasks/#{task.id}", headers: headers
       expect(response).to have_http_status(:ok)
-      expect(json["title"]).to eq(task.title)
+      expect(json["data"]["attributes"]["title"]).to eq(task.title)
     end
 
     it "returns 404 for a task in another org" do
@@ -59,7 +59,7 @@ RSpec.describe "Api::V1::Tasks", type: :request do
 
     it "sets the author to current user" do
       post "/api/v1/tasks", params: { task: task_params }, headers: headers, as: :json
-      expect(json["author_id"]).to eq(user.id)
+      expect(json["data"]["relationships"]["author"]["data"]["id"]).to eq(user.id.to_s)
     end
 
     it "returns 422 with invalid params" do
