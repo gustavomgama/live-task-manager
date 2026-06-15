@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, clearTokens } from "../lib/api";
-import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/useAuth";
+import { useNavigate, Link } from "react-router-dom";
 
 export default function TaskListPage() {
   const [tasks, setTasks] = useState([]);
@@ -32,9 +32,12 @@ export default function TaskListPage() {
         <button onClick={handleLogout}>Logout</button>
       </header>
       <h1>Tasks</h1>
+      <Link to="/tasks/new">New Task</Link>
       <ul>
         {tasks.map((t) => (
-          <li key={t.id}>{t.attributes?.title}</li>
+          <li key={t.id}>
+            <Link to={`/tasks/${t.id}`}>{t.attributes?.title}</Link>
+          </li>
         ))}
       </ul>
     </div>

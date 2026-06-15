@@ -1,17 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthProvider";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import TaskListPage from "./pages/TaskListPage";
+import TaskFormPage from "./pages/TaskFormPage";
+import TaskDetailPage from "./pages/TaskDetailPage";
+import ProtectedRoute from "./components/ProtectedRoute";
 import "./index.css";
-
-function ProtectedRoute({ children }) {
-  const { user, loading } = useAuth();
-  if (loading) return <div>Loading...</div>;
-  return user ? children : <Navigate to="/login" replace />;
-}
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -25,6 +22,30 @@ createRoot(document.getElementById("root")).render(
             element={
               <ProtectedRoute>
                 <TaskListPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tasks/new"
+            element={
+              <ProtectedRoute>
+                <TaskFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tasks/:id"
+            element={
+              <ProtectedRoute>
+                <TaskDetailPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/tasks/:id/edit"
+            element={
+              <ProtectedRoute>
+                <TaskFormPage />
               </ProtectedRoute>
             }
           />

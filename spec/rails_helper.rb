@@ -1,10 +1,16 @@
 # frozen_string_literal: true
 ENV['RAILS_ENV'] ||= 'test'
 require_relative "spec_helper"
-require_relative '../config/environment'
 
-require "simplecov"
-SimpleCov.start "rails"
+if ENV["CI"]
+  require "simplecov"
+  SimpleCov.start "rails"
+  require_relative '../config/environment'
+else
+  require_relative '../config/environment'
+  require "simplecov"
+  SimpleCov.start "rails"
+end
 require "webmock/rspec"
 # Prevent database truncation if the environment is production
 abort("The Rails environment is running in production mode!") if Rails.env.production?
