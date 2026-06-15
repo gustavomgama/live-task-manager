@@ -43,6 +43,10 @@ Rails.application.routes.draw do
       post "auth/login", to: "auth#login"
       delete "auth/logout", to: "auth#logout"
 
+      resource :profile, only: [:show, :update], controller: "profiles" do
+        put :password, on: :member
+      end
+
       resources :tasks
     end
   end
