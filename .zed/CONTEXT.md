@@ -18,11 +18,13 @@ Real-time collaborative task manager, **multi-tenant SaaS** (in development).
 ### In use (implemented in this repo)
 - **Backend:** Ruby 4.0.4, Rails 8.1.3 API-only, PostgreSQL, Sidekiq, Redis
 - **Auth:** Custom JWT with refresh token rotation (HS256, 15-min access, 7-day refresh tokens stored as SHA256 digests)
-- **Authz:** Pundit (TaskPolicy only; base ApplicationPolicy denies all by default)
+- **Authz:** Pundit (TaskPolicy, OrganizationPolicy; base ApplicationPolicy denies all by default)
+- **Serializers:** jsonapi-serializer (Task, User, Organization)
 - **Service layer:** Plain Ruby service objects returning `Result` (success?/data/error)
 - **Multi-tenancy:** Row-level via `Current.organization` + `default_scope`
+- **Real-time:** ActionCable (TaskChannel broadcasts via TaskBroadcastable concern; JWT auth on connect)
 - **CORS:** rack-cors, allows localhost:5173
-- **Tests:** RSpec 89 examples, 97% line coverage
+- **Tests:** RSpec 126 examples, 97% line coverage
 - **Containers:** Dockerfile (multi-stage production) + Dockerfile.dev
 - **Orchestration:** docker-compose.yml (web, worker, cable, db, redis)
 - **Frontend:** React 19 + Vite (skeleton only, no routing or API client yet)
@@ -31,7 +33,6 @@ Real-time collaborative task manager, **multi-tenant SaaS** (in development).
 - **Frontend state:** Zustand
 - **Payments:** Stripe webhooks (idempotency keys)
 - **Infra:** Kubernetes (EKS), AWS S3 + SES
-- **Serializers:** jsonapi-serializer
 
 ## Non-negotiables
 
@@ -46,23 +47,23 @@ Real-time collaborative task manager, **multi-tenant SaaS** (in development).
 
 ### Implemented
 - Auth: register, login, refresh (token rotation), logout — all with request specs
-- Task CRUD: index (policy_scoped), show, create, update, destroy — all with request specs
+- Task CRUD: index (filtering + Pagy::Offset pagination), show, create, update, destroy — all with request specs
+- Real-time: ActionCable connection (JWT auth), TaskChannel, TaskBroadcastable concern
+- Serializers: TaskSerializer, UserSerializer, OrganizationSerializer (JSON:API format with includes)
+- User profile: GET/PATCH /api/v1/profile, PUT /api/v1/profile/password
+- Organization management: GET/PATCH /api/v1/organization, GET /api/v1/organization/members
 - Models: Organization, User (has_secure_password), RefreshToken, Task (status/priority enums, lock_version)
 - Services: JwtService, RegisterService, LoginService, RefreshService, LogoutService
-- Policies: ApplicationPolicy (base), TaskPolicy
+- Policies: ApplicationPolicy (base), TaskPolicy, OrganizationPolicy
 - Multi-tenancy: default_scope on User and Task, unscoped lookups in auth flow
 - CORS, Sidekiq config, production Redis cache store
+- Docker: multi-stage production Dockerfile, Dockerfile.dev, docker-compose.yml
 
 ### Not yet implemented
-- ActionCable channels (real-time collaboration)
-- Serializers (raw `render json:` used everywhere)
-- Task filtering/pagination on index
-- User management (profile, password change)
-- Organization management (update, member listing)
-- Role/permission system within orgs
-- Background jobs
+- Role/permission system within orgs (invitations, admin/member roles)
+- Background jobs (task reminders, overdue cleanup)
 - Stripe integration
-- Frontend beyond bare skeleton
+- Frontend beyond bare skeleton (no routing, API client, or state management)
 - K8s manifests
 - Seed data
 

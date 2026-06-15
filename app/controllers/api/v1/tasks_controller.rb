@@ -3,6 +3,8 @@ module Api
   module V1
     class TasksController < ApplicationController
       before_action :set_task, only: [:show, :update, :destroy]
+      skip_after_action :verify_authorized, only: :index
+      skip_after_action :verify_policy_scoped, except: :index
 
       def index
         tasks = policy_scope(Task)

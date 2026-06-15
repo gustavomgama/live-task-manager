@@ -47,6 +47,10 @@ Rails.application.routes.draw do
         put :password, on: :member
       end
 
+      resource :organization, only: [:show, :update], controller: "organizations" do
+        get :members, on: :member
+      end
+
       resources :tasks
     end
   end

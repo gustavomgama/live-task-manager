@@ -2,14 +2,20 @@
 class ApplicationController < ActionController::API
   include Pundit::Authorization
   before_action :authenticate_request
-  after_action :verify_authorized, except: :index
-  after_action :verify_policy_scoped, only: :index
+  after_action :verify_authorized
+  after_action :verify_policy_scoped
+
+  rescue_from Pundit::NotAuthorizedError, with: :forbidden
 
   def current_user
     @current_user
   end
 
   private
+
+  def forbidden
+    render json: { error: "Forbidden" }, status: :forbidden
+  end
 
   def authenticate_request
     header = request.headers["Authorization"]
