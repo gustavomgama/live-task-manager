@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 class JwtService < ApplicationService
   SECRET = ENV.fetch("JWT_SECRET", "dev_secret_changeme")
   ACCESS_TTL = 15.minutes

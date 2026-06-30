@@ -1,8 +1,9 @@
 # frozen_string_literal: true
+
 module Api
   module V1
     class TasksController < ApplicationController
-      before_action :set_task, only: [:show, :update, :destroy]
+      before_action :set_task, only: [ :show, :update, :destroy ]
       skip_after_action :verify_authorized, only: :index
       skip_after_action :verify_policy_scoped, except: :index
 
@@ -22,27 +23,27 @@ module Api
         )
         records = pagy.records(tasks)
 
-        render json: TaskSerializer.new(records, include: [:author, :assigned_to])
+        render json: TaskSerializer.new(records, include: [ :author, :assigned_to ])
                                .serializable_hash
                                .merge(meta: pagy_metadata(pagy))
       end
 
       def show
         authorize @task
-        render json: TaskSerializer.new(@task, include: [:author, :assigned_to])
+        render json: TaskSerializer.new(@task, include: [ :author, :assigned_to ])
       end
 
       def create
         task = Current.organization.tasks.build(task_params.merge(author: Current.user))
         authorize task
         task.save!
-        render json: TaskSerializer.new(task, include: [:author, :assigned_to]), status: :created
+        render json: TaskSerializer.new(task, include: [ :author, :assigned_to ]), status: :created
       end
 
       def update
         authorize @task
         @task.update!(task_params)
-        render json: TaskSerializer.new(@task, include: [:author, :assigned_to])
+        render json: TaskSerializer.new(@task, include: [ :author, :assigned_to ])
       end
 
       def destroy

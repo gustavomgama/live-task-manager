@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 # == Route Map
 #
 #                                   Prefix Verb   URI Pattern                                                                                       Controller#Action
@@ -43,11 +44,11 @@ Rails.application.routes.draw do
       post "auth/login", to: "auth#login"
       delete "auth/logout", to: "auth#logout"
 
-      resource :profile, only: [:show, :update], controller: "profiles" do
+      resource :profile, only: [ :show, :update ], controller: "profiles" do
         put :password, on: :member
       end
 
-      resource :organization, only: [:show, :update], controller: "organizations" do
+      resource :organization, only: [ :show, :update ], controller: "organizations" do
         get :members, on: :member
       end
 

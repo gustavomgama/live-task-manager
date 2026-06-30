@@ -19,7 +19,7 @@ module Api
       def members
         authorize current_user.organization, :show?
         users = User.order(created_at: :asc)
-        render json: UserSerializer.new(users, include: [:organization])
+        render json: UserSerializer.new(users, include: [ :organization ])
       end
 
       private

@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 module Auth
   class RegisterService < ApplicationService
     def call(org_name:, name:, email:, password:)

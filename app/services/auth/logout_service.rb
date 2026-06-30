@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 module Auth
   class LogoutService < ApplicationService
     def call(refresh_token_raw:)

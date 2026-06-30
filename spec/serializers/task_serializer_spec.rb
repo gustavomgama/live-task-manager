@@ -4,7 +4,7 @@ require "rails_helper"
 
 RSpec.describe TaskSerializer do
   let(:task) { create(:task) }
-  let(:serializer) { described_class.new(task, include: [:author, :assigned_to]) }
+  let(:serializer) { described_class.new(task, include: [ :author, :assigned_to ]) }
   let(:hash) { serializer.serializable_hash }
 
   it "includes the expected attributes" do

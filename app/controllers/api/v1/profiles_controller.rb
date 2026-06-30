@@ -7,12 +7,12 @@ module Api
       skip_after_action :verify_policy_scoped
 
       def show
-        render json: UserSerializer.new(current_user, include: [:organization])
+        render json: UserSerializer.new(current_user, include: [ :organization ])
       end
 
       def update
         current_user.update!(profile_params)
-        render json: UserSerializer.new(current_user, include: [:organization])
+        render json: UserSerializer.new(current_user, include: [ :organization ])
       end
 
       def password

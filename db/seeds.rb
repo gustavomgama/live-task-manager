@@ -36,7 +36,7 @@ tasks_data = [
   { title: "Write API documentation", description: "Document all REST endpoints with request/response examples.", status: :pending, priority: :medium, author: bob, assigned_to: alice },
   { title: "Implement rate limiting", description: "Add rate limiting middleware to prevent API abuse.", status: :pending, priority: :low, author: bob, assigned_to: nil },
   { title: "Fix login redirect bug", description: "Users are not redirected to dashboard after login on mobile.", status: :in_progress, priority: :high, author: alice, assigned_to: bob, due_date: Date.tomorrow },
-  { title: "Add search feature", description: "Implement full-text search across tasks using ILIKE.", status: :pending, priority: :medium, author: alice, assigned_to: nil },
+  { title: "Add search feature", description: "Implement full-text search across tasks using ILIKE.", status: :pending, priority: :medium, author: alice, assigned_to: nil }
 ]
 
 tasks_data.each do |attrs|
@@ -54,7 +54,7 @@ end
 # Globex tasks
 globex_tasks = [
   { title: "Migrate legacy data", description: "Write migration scripts for the legacy MySQL database.", status: :in_progress, priority: :high, author: carol, assigned_to: carol },
-  { title: "Set up monitoring", description: "Configure Datadog dashboards and alerts.", status: :pending, priority: :medium, author: carol, assigned_to: nil },
+  { title: "Set up monitoring", description: "Configure Datadog dashboards and alerts.", status: :pending, priority: :medium, author: carol, assigned_to: nil }
 ]
 
 globex_tasks.each do |attrs|

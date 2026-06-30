@@ -1,4 +1,5 @@
 # frozen_string_literal: true
+
 class TaskPolicy < ApplicationPolicy
   def allow?
     user.organization_id == record.organization_id

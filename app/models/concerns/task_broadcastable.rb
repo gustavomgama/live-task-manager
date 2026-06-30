@@ -14,9 +14,9 @@ module TaskBroadcastable
   def broadcast_task(type)
     payload = if type == :task_destroyed
                 { id: id }
-              else
-                TaskSerializer.new(self, include: [:author, :assigned_to]).serializable_hash
-              end
+    else
+                TaskSerializer.new(self, include: [ :author, :assigned_to ]).serializable_hash
+    end
 
     ActionCable.server.broadcast("tasks:org_#{organization_id}", { type:, **payload })
   end
