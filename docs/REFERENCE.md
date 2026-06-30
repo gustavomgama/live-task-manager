@@ -21,7 +21,7 @@ A **multi-tenant real-time collaborative task manager** built as a portfolio-gra
 11. [Frontend](#frontend)
 12. [Testing](#testing)
 13. [Seed data](#seed-data)
-14. [Docker services](#docker-services-docker-composeyml)
+14. [Docker services (docker-compose.yml)](#docker-services-docker-composeyml)
 15. [Multi-tenancy](#multi-tenancy)
 16. [Security](#security)
 17. [Architecture decisions](#architecture-decisions)
@@ -102,14 +102,21 @@ A **multi-tenant real-time collaborative task manager** built as a portfolio-gra
 ├── docs/
 ├── frontend/
 │   └── src/
+│       ├── components/
+│       │   └── ProtectedRoute.jsx      # Auth gate — redirects to /login if unauthenticated
 │       ├── context/
-│       │   └── AuthContext.jsx
+│       │   ├── AuthContext.js           # React context object for auth state
+│       │   ├── AuthProvider.jsx         # Provider — initializes user from JWT payload
+│       │   └── useAuth.js               # Hook wrapping useContext(AuthContext)
 │       ├── lib/
-│       │   └── api.js
+│       │   ├── api.js                   # HTTP client with auto-refresh on 401
+│       │   └── tasks.js                 # Task CRUD API methods
 │       ├── pages/
 │       │   ├── LoginPage.jsx
 │       │   ├── RegisterPage.jsx
-│       │   └── TaskListPage.jsx
+│       │   ├── TaskListPage.jsx
+│       │   ├── TaskFormPage.jsx         # Create/edit form with all task fields
+│       │   └── TaskDetailPage.jsx       # Single task view with edit/delete
 │       ├── App.jsx
 │       ├── App.css
 │       ├── main.jsx
@@ -224,8 +231,8 @@ Returns a paginated, filterable list of tasks scoped to the current organization
 - Search (`?q=`) uses `ILIKE` for case-insensitive partial matching. `ILIKE` is PostgreSQL-specific and does not use standard B-tree indexes efficiently. For production-scale search, PostgreSQL `pg_trgm` (trigram) indexes or a dedicated search engine (Elasticsearch, Meilisearch) would be needed.
 
 **Query parameters:**
-- `status` — pending, in_progress, done
-- `priority` — low, medium, high
+- `status` — pending, in_progress, done, archived
+- `priority` — low, medium, high, urgent
 - `assigned_to_id` — user ID
 - `due_date` — exact date (YYYY-MM-DD)
 - `q` — ILIKE search on title
@@ -286,12 +293,15 @@ Uses a **singular resource** route (no `:id` parameter) because the API always o
 | POST | /api/v1/tasks | api/v1/tasks#create | Yes | |
 | GET | /api/v1/tasks/:id | api/v1/tasks#show | Yes | |
 | PATCH | /api/v1/tasks/:id | api/v1/tasks#update | Yes | Optimistic locking via lock_version |
+| PUT | /api/v1/tasks/:id | api/v1/tasks#update | Yes | Alias for PATCH |
 | DELETE | /api/v1/tasks/:id | api/v1/tasks#destroy | Yes | |
 | GET | /api/v1/profile | api/v1/profiles#show | Yes | Current user |
 | PATCH | /api/v1/profile | api/v1/profiles#update | Yes | Update name/email |
+| PUT | /api/v1/profile | api/v1/profiles#update | Yes | Alias for PATCH |
 | PUT | /api/v1/profile/password | api/v1/profiles#password | Yes | Requires current_password |
 | GET | /api/v1/organization | api/v1/organizations#show | Yes | Singular resource |
 | PATCH | /api/v1/organization | api/v1/organizations#update | Yes | Update org name |
+| PUT | /api/v1/organization | api/v1/organizations#update | Yes | Alias for PATCH |
 | GET | /api/v1/organization/members | api/v1/organizations#members | Yes | Org users list |
 | GET | /cable | ActionCable::Server | Token query param | WebSocket |
 
@@ -327,7 +337,7 @@ Uses a **singular resource** route (no `:id` parameter) because the API always o
 | created_at | datetime | |
 | updated_at | datetime | |
 
-**Associations:** `belongs_to :organization`, `has_many :refresh_tokens`
+**Associations:** `belongs_to :organization`, `has_secure_password`, `has_many :refresh_tokens`
 
 **Scopes:** `default_scope -> { where(organization_id: Current.organization&.id) }`
 
@@ -362,10 +372,10 @@ Uses a **singular resource** route (no `:id` parameter) because the API always o
 | created_at | datetime | |
 | updated_at | datetime | |
 
-**Enums:** status: [pending, in_progress, done], priority: [low, medium, high]
+**Enums:** status: [pending, in_progress, done, archived]; priority: [low, medium, high, urgent]
 
 **Theory — Rails enums:**
-- Declared as `enum status: { pending: 0, in_progress: 1, done: 2 }`.
+- Declared as `enum status: { pending: 0, in_progress: 1, done: 2, archived: 3 }`.
 - Stored as integers in the database (space-efficient, fast indexing).
 - Rails adds: `task.pending?`, `task.in_progress!`, `Task.pending` (scope), etc.
 - **Trade-off:** integer enums are opaque in raw SQL queries. String enums (`VARCHAR`) are more readable in the database but use more space. Integer enums are the Rails convention.
@@ -374,6 +384,7 @@ Uses a **singular resource** route (no `:id` parameter) because the API always o
 - `belongs_to :organization` — tenant scoping
 - `belongs_to :author, class_name: "User"` — creator (required)
 - `belongs_to :assigned_to, class_name: "User", optional: true` — assignee (optional)
+- Includes `TaskBroadcastable` concern — broadcasts on create/update/destroy
 
 **Scopes:** `default_scope -> { where(organization_id: Current.organization&.id) }` — same as User.
 
@@ -385,7 +396,7 @@ Uses a **singular resource** route (no `:id` parameter) because the API always o
 |--------|------|-------------|
 | id | bigint | PK |
 | user_id | bigint | FK, NOT NULL |
-| digest | string | NOT NULL |
+| token_digest | string | NOT NULL |
 | parent_digest | string | nullable |
 | expires_at | datetime | NOT NULL |
 | revoked_at | datetime | nullable |
@@ -394,22 +405,24 @@ Uses a **singular resource** route (no `:id` parameter) because the API always o
 
 **Associations:** `belongs_to :user`
 
+**Scopes:** `scope :active, -> { where(revoked_at: nil).where("expires_at > ?", Time.current) }`
+
 **Theory — why store refresh tokens?**
 - Unlike access tokens (which are stateless JWTs verified by signature alone), refresh tokens must be tracked server-side to support rotation and revocation.
-- The `digest` column stores `SHA256(raw_token)` — the raw token is returned to the client once and never stored. If the database is breached, raw tokens cannot be recovered.
+- The `token_digest` column stores `SHA256(raw_token)` — the raw token is returned to the client once and never stored. If the database is breached, raw tokens cannot be recovered.
 - **`parent_digest`** stores the previous token's digest, creating a chain. When a refresh occurs, the new token records the old token's digest as its parent. If an old token is reused (theft detected), we can look up the child token (via parent_digest) and revoke it too.
 
 **Refresh token rotation flow:**
 ```
 1. Client presents raw refresh token "abc123"
 2. Server computes SHA256("abc123") → "xyz789"
-3. Server looks up RefreshToken.where(digest: "xyz789", revoked_at: nil)
+3. Server looks up RefreshToken.where(token_digest: "xyz789", revoked_at: nil)
 4. If found:
-   a. Create new token with digest = SHA256(new_raw), parent_digest = "xyz789"
+   a. Create new token with token_digest = SHA256(new_raw), parent_digest = "xyz789"
    b. Revoke old token (revoked_at = now)
    c. Return new_raw to client
 5. If not found (already rotated):
-   a. Look up by digest in revoked tokens
+   a. Look up by token_digest in revoked tokens
    b. If parent_digest matches a revoked token → revocation cascade
    c. Revoke the descendant token too (attacker and legitimate user both locked out)
 6. Return 401
@@ -422,12 +435,12 @@ Uses a **singular resource** route (no `:id` parameter) because the API always o
 | Service | Public method | Parameters | Returns | Error cases |
 |---------|--------------|------------|---------|-------------|
 | `JwtService` | `#encode_access_token` | user | Result(token) | — |
-| `JwtService` | `#encode_refresh_token` | user | Result(raw, digest, expires_at) | — |
+| `JwtService` | `#encode_refresh_token` | (none) | Result(raw, digest, expires_at) | — |
 | `JwtService` | `#decode` | token | Result(data) or Result(error) | Expired, invalid signature |
-| `Auth::RegisterService` | `#call` | email:, password:, name: | Result(user, tokens) | Validation errors |
-| `Auth::LoginService` | `#call` | email:, password: | Result(user, tokens) | Wrong email/password |
-| `Auth::RefreshService` | `#call` | raw_token | Result(user, tokens) | Revoked, expired, reuse detected |
-| `Auth::LogoutService` | `#call` | raw_token | Result | Token already revoked |
+| `Auth::RegisterService` | `#call` | org_name:, name:, email:, password: | Result(user, organization, access_token, refresh_token) | Validation errors |
+| `Auth::LoginService` | `#call` | email:, password: | Result(user, organization, access_token, refresh_token) | Wrong email/password |
+| `Auth::RefreshService` | `#call` | refresh_token_raw: | Result(user, organization, access_token, refresh_token) | Revoked, expired, reuse detected |
+| `Auth::LogoutService` | `#call` | refresh_token_raw: | Result | Token already revoked |
 
 All services return `ApplicationService::Result` struct with `success?`, `data`, and `error` methods.
 
@@ -473,7 +486,7 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 **Why store refresh tokens as SHA256 digests?**
 - The raw token is shown to the client once during issuance/refresh and is never stored server-side.
 - `SHA256` is a one-way hash — if the database is breached, raw tokens cannot be recovered.
-- The `digest` column is `UNIQUE` (implicit via lookup), preventing hash collisions.
+- The `token_digest` column is looked up directly, preventing hash collisions.
 
 ---
 
@@ -482,7 +495,7 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 | Policy | Permission methods | Logic |
 |--------|-------------------|-------|
 | `ApplicationPolicy` | `index?`, `show?`, `create?`, `update?`, `destroy?` | All return `false` — fail-closed by default |
-| `TaskPolicy` | `index?`, `show?`, `update?`, `destroy?` | `user.organization_id == record.organization_id` |
+| `TaskPolicy` | `index?`, `show?`, `update?`, `destroy?` | `allow?` = `user.organization_id == record.organization_id` |
 | `TaskPolicy` | `create?` | Always `true` (scoped by `current_organization` at the controller level) |
 | `OrganizationPolicy` | `show?`, `update?`, `members?` | `user.organization_id == record.id` |
 
@@ -559,7 +572,7 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 
 **Broadcast mechanism:**
 - `TaskBroadcastable` is a model concern included in `Task`.
-- It defines `after_create_commit`, `after_update_commit`, `after_destroy_commit` callbacks that call `broadcast_replace_to` (or similar) with the serialized task.
+- It defines `after_create_commit`, `after_update_commit`, `after_destroy_commit` callbacks that call `ActionCable.server.broadcast` with a serialized payload.
 - **Why model callbacks?** Broadcasting from the model ensures broadcasts always happen, even if a task is created from a rake task, console, or background job — not just from a controller.
 - **Trade-off:** coupling broadcast logic to the model violates strict separation of concerns. An alternative is broadcasting from the controller or a service, which guarantees broadcasts only happen through the API. We chose model callbacks for reliability (broadcasts always fire).
 
@@ -587,7 +600,7 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 
 - **Sidekiq:** configured as Active Job adapter (`config/sidekiq.yml` with 5 concurrency threads)
 - **Redis:** cache store in production (`config/environments/production.rb`)
-- **Solid Cable:** ActionCable adapter in production (uses PostgreSQL LISTEN/NOTIFY — no extra infrastructure needed)
+- **Solid Cable:** ActionCable adapter in production (uses PostgreSQL LISTEN/NOTIFY — no extra infrastructure needed). Dev uses async adapter.
 
 **Why Solid Cable instead of Redis for ActionCable?**
 - When ActionCable uses Redis as the pub/sub adapter, it adds Redis as a dependency for real-time features.
@@ -600,13 +613,15 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 
 | Layer | Status | Details |
 |-------|--------|---------|
-| React 19 + Vite | Implemented | Skeleton with routing setup (react-router-dom) |
+| React 19 + Vite | Implemented | SPA with react-router-dom routing |
 | API client | Implemented | `lib/api.js` — fetch wrapper with auto-refresh on 401 |
-| Auth context | Implemented | `context/AuthContext.jsx` — token-based auth state |
+| Auth context | Implemented | `context/AuthContext.js` + `AuthProvider.jsx` + `useAuth.js` |
 | Login/Register pages | Implemented | Basic forms with validation |
-| Task list page | Implemented | Fetches and displays tasks |
+| Task list page | Implemented | Fetches and displays tasks with links |
+| Task create/edit page | Implemented | `TaskFormPage` — shared form for create (/tasks/new) and edit (/tasks/:id/edit) |
+| Task detail page | Implemented | `TaskDetailPage` — single task view with edit/delete |
+| Protected routes | Implemented | `ProtectedRoute` component redirects to /login if unauthenticated |
 | State management | Not implemented | Zustand planned |
-| Routing | Implemented | react-router-dom with protected routes |
 
 **Theory — API client design:**
 - The `api.js` module wraps `fetch` with:
@@ -621,17 +636,29 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 - The auth state is derived from the JWT on page load (decoding the payload from `localStorage`). No API call is made to validate the token — it's assumed valid (short TTL).
 - **Loading state:** while the auth state is being initialized (decoding token), a loading indicator is shown. This prevents a flash redirect to `/login` on page refresh.
 
+**Frontend routes:**
+
+| Path | Component | Protected |
+|------|-----------|-----------|
+| /login | LoginPage | No |
+| /register | RegisterPage | No |
+| /tasks | TaskListPage | Yes |
+| /tasks/new | TaskFormPage (create mode) | Yes |
+| /tasks/:id | TaskDetailPage | Yes |
+| /tasks/:id/edit | TaskFormPage (edit mode) | Yes |
+| * (catch-all) | Redirect to /tasks | — |
+
 ---
 
 ## Testing
 
 - **Examples:** 126 (passing)
-- **Coverage:** 97.45% line
+- **Coverage:** 97.45% line (local); 99.36% (CI with eager_load)
 - **Framework:** RSpec + FactoryBot + Shoulda-Matchers + Pundit-Matchers
 - **HTTP stubs:** WebMock
 - **N+1 detection:** Bullet (development)
 - **Database cleanup:** DatabaseCleaner (strategy: truncation)
-- **CI:** `config.eager_load = ENV["CI"].present?` in test.rb
+- **CI:** `config.eager_load = ENV["CI"].present?` in test.rb; bootsnap disabled in CI for SimpleCov compatibility
 
 **Theory — request specs over controller specs:**
 - **Controller specs** stub the HTTP layer (no real routing, no middleware). They test the controller in isolation but miss integration concerns (routing, auth filters, serialization).
@@ -642,6 +669,7 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 - Minimum 90% line coverage enforced.
 - **What it measures:** lines of code executed during the test run. Does NOT measure branch coverage, path coverage, or mutation coverage.
 - **95-100% target for critical paths:** auth flows, task CRUD, tenant isolation. Lower coverage acceptable for non-critical config files and initializers.
+- **CI vs local:** In CI (`CI=true`), SimpleCov starts before the environment loads (bootsnap disabled) so eager loading doesn't skip instrumentation. Locally, SimpleCov starts after environment load (bootsnap enabled) and files are loaded lazily during tests.
 
 **FactoryBot:**
 - Factories create test data with sensible defaults. Unlike fixtures, factories are lazy — data is created only when needed.
@@ -655,12 +683,15 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 
 - **Organizations:** Acme Corp, Globex Inc
 - **Users:** alice@acme.com (Alice Johnson), bob@acme.com (Bob Smith), carol@globex.com (Carol Williams) — all with password `Password1!`
-- **Tasks:** 8 total across orgs with varied statuses (pending, in_progress, done) and priorities (low, medium, high)
+- **Tasks:** 8 total (6 for Acme Corp, 2 for Globex Inc) with varied statuses (pending, in_progress, done) and priorities (low, medium, high, urgent)
+  - Acme tasks include CI/CD pipeline, database schema, API documentation, rate limiting, login redirect bug, search feature
+  - Globex tasks include legacy data migration, monitoring setup
 
 **Idempotency design:**
-- Uses `find_or_create_by!` to avoid duplicate records on re-run.
+- Uses `unscoped.find_or_create_by!` to avoid duplicate records on re-run.
 - **Why not `create!` alone?** Seeds must be safe to run multiple times (e.g., after a `db:reset` or in CI).
 - **Why not `destroy_all` + `create!`?** Destructive seeds would wipe production data if accidentally run. `find_or_create_by!` is safe in all environments.
+- **Why `unscoped`?** The `default_scope` on User and Task would filter by `Current.organization`, which is nil during seeding. `unscoped` bypasses this.
 
 ---
 
@@ -670,13 +701,14 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 |---------|-------|---------|------------|
 | web | build (Dockerfile.dev) | `rails server -b 0.0.0.0` | db, redis |
 | worker | build (Dockerfile.dev) | `bundle exec sidekiq` | db, redis |
-| cable | build (Dockerfile.dev) | `bundle exec solid_cable` | db, redis |
-| db | postgres:17 | — | — |
-| redis | redis:7 | — | — |
+| cable | build (Dockerfile.dev) | `rails server -b 0.0.0.0 -p 3001` | db, redis |
+| db | postgres:16 | — | — |
+| redis | redis:7-alpine | — | — |
 
 **Why separate `cable` service?**
-- ActionCable's standalone server (`solid_cable`) runs as a separate process. In production, this allows scaling WebSocket connections independently from HTTP requests.
-- **Development mode:** uses the async adapter (in-process, no separate process needed). The production `cable` service uses solid_cable.
+- ActionCable connections are long-lived WebSockets. Running a separate Rails process on port 3001 for ActionCable allows scaling WebSocket connections independently from HTTP requests.
+- **Development mode:** uses the async adapter (in-process, no separate process needed).
+- **Production mode:** uses Solid Cable adapter with the separate cable process.
 
 ---
 

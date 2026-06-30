@@ -24,14 +24,17 @@ Rails **8.1.3** **API-only**, PostgreSQL, ActionCable, Sidekiq + Redis, React **
 - Org-scoped via Current.attributes + default_scope
 - Optimistic locking on tasks (lock_version)
 
-### Real-time (not yet implemented)
+### Real-time (implemented)
 - cable.yml configured (async dev, solid_cable prod)
-- No channels or broadcasts exist yet
+- TaskChannel streams per-org, TaskBroadcastable concern broadcasts on create/update/destroy
+- JWT auth on WebSocket connect via token query param
 
-### Frontend (skeleton only)
-- React 19 + Vite, no additional dependencies
-- No routing, no API client, no state management
-- Zustand planned for state
+### Frontend (~50% implemented)
+- React 19 + Vite, react-router-dom v7 routing
+- API client with auto-refresh on 401
+- Auth context with login/register pages
+- Task CRUD pages (list, create/edit form, detail view)
+- Zustand planned for advanced state management
 
 ## Invariants
 

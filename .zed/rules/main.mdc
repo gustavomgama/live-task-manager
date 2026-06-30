@@ -27,8 +27,8 @@ These rules override conflicting older habits (e.g. withholding paste-ready step
 ## Stack (pinned versions)
 - Ruby **4.0.4** (pinned in `.ruby-version` and `mise.toml`)
 - Rails **8.1.3**, API-only mode (`config.api_only = true`)
-- React **19** + Vite (Zustand planned for state management)
-- ActionCable over WebSockets (planned; cable.yml configured, no channels yet)
+- React **19** + Vite + react-router-dom (Zustand planned for advanced state management)
+- ActionCable over WebSockets (implemented; TaskChannel with per-org streams, JWT auth on connect)
 - Sidekiq + Redis for background jobs
 - PostgreSQL (primary database)
 - Docker + Docker Compose (local dev) — Dockerfile (multi-stage prod) + Dockerfile.dev
@@ -42,7 +42,7 @@ These rules override conflicting older habits (e.g. withholding paste-ready step
 - Refresh tokens are rotated on every use and stored SHA256-hashed in the database (parent_digest for rotation chain tracking).
 - Multi-tenancy via row-level scoping. Every tenant-scoped model must have `belongs_to :organization` and a `default_scope` that filters by `Current.organization`.
 - Never bypass the default scope in normal code paths. Use `.unscoped` only in auth flows (login, refresh) and explicit admin-only contexts, always with a comment explaining why.
-- ActionCable channels are mounted at `/cable` (planned). WebSocket connections authenticated via JWT query param on connect.
+- ActionCable channels are mounted at `/cable`. WebSocket connections authenticated via JWT query param on connect. TaskChannel streams per-org (`tasks:org_#{org_id}`). TaskBroadcastable concern fires broadcasts on create/update/destroy.
 - Background jobs (Sidekiq) must be idempotent. Every job must handle being run twice without side effects.
 - Stripe webhook endpoints must use idempotency keys stored in the database. Reject duplicate webhook events (planned).
 
@@ -57,7 +57,7 @@ These rules override conflicting older habits (e.g. withholding paste-ready step
 - `app/serializers/` — jsonapi-serializer (Task, User, Organization)
 - `app/repositories/` — raw SQL repository classes (only if needed)
 - `spec/` — mirrors `app/` structure. Every file in `app/` has a corresponding spec.
-- `frontend/` — React 19 + Vite SPA (routing, API client, auth context, login/register/task-list pages)
+- `frontend/` — React 19 + Vite SPA (routing, API client, auth context, login/register/task-list/task-form/task-detail pages)
 - `k8s/` — Kubernetes manifests (planned)
 
 ## Coding conventions
