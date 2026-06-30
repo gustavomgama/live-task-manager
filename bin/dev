@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if ! echo "PING" | nc -w1 localhost 6379 2>/dev/null | grep -q "+PONG"; then
+  if command -v redis-server &>/dev/null; then
+    echo "Starting Redis..."
+    redis-server --daemonize yes 2>/dev/null || true
+  else
+    echo "ERROR: Redis is not running. Install Redis or start it first."
+    exit 1
+  fi
+fi
+
 if ! gem list foreman -i > /dev/null 2>&1; then
-  echo "Installing foreman..."
   gem install foreman
 fi
 

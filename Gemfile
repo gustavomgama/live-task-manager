@@ -56,6 +56,7 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
   gem "annotaterb"
   gem "foreman"
+  gem "image_processing"
 end
 
 gem "jsonapi-serializer", "~> 2.2"
