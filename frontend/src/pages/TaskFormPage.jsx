@@ -60,28 +60,49 @@ export default function TaskFormPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <div>
       <h1>{isEdit ? "Edit Task" : "New Task"}</h1>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-
-      <input name="title" placeholder="Title" value={form.title} onChange={handleChange} required />
-
-      <textarea name="description" placeholder="Description" value={form.description} onChange={handleChange} rows={4} />
-
-      <select name="priority" value={form.priority} onChange={handleChange}>
-        {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
-      </select>
-
-      <select name="status" value={form.status} onChange={handleChange}>
-        {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-      </select>
-
-      <input type="date" name="due_date" value={form.due_date} onChange={handleChange} />
-
-      <input name="assigned_to_id" placeholder="Assigned user ID" value={form.assigned_to_id} onChange={handleChange} />
-
-      <button type="submit">{isEdit ? "Update" : "Create"}</button>
-      <button type="button" onClick={() => navigate("/tasks")}>Cancel</button>
-    </form>
+      <div className="card">
+        <form onSubmit={handleSubmit}>
+          {error && <p className="error-msg">{error}</p>}
+          <div className="form-group">
+            <label>Title</label>
+            <input name="title" value={form.title} onChange={handleChange} required />
+          </div>
+          <div className="form-group">
+            <label>Description</label>
+            <textarea name="description" value={form.description} onChange={handleChange} rows={4} />
+          </div>
+          <div style={{ display: "flex", gap: 16 }}>
+            <div className="form-group" style={{ flex: 1 }}>
+              <label>Priority</label>
+              <select name="priority" value={form.priority} onChange={handleChange}>
+                {PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </div>
+            <div className="form-group" style={{ flex: 1 }}>
+              <label>Status</label>
+              <select name="status" value={form.status} onChange={handleChange}>
+                {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 16 }}>
+            <div className="form-group" style={{ flex: 1 }}>
+              <label>Due date</label>
+              <input type="date" name="due_date" value={form.due_date} onChange={handleChange} />
+            </div>
+            <div className="form-group" style={{ flex: 1 }}>
+              <label>Assigned to (user ID)</label>
+              <input name="assigned_to_id" value={form.assigned_to_id} onChange={handleChange} />
+            </div>
+          </div>
+          <div className="form-actions">
+            <button className="btn-primary" type="submit">{isEdit ? "Update" : "Create"}</button>
+            <button className="btn-secondary" type="button" onClick={() => navigate("/tasks")}>Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
   );
 }

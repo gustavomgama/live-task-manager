@@ -7,6 +7,7 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [orgName, setOrgName] = useState("");
   const [error, setError] = useState("");
   const { setUser } = useAuth();
   const navigate = useNavigate();
@@ -15,7 +16,7 @@ export default function RegisterPage() {
     e.preventDefault();
     setError("");
     try {
-      const data = await api.post("/auth/register", { name, email, password });
+      const data = await api.post("/auth/register", { name, email, password, org_name: orgName });
       setTokens(data.access_token, data.refresh_token);
       setUser({ id: data.user.id, email: data.user.email });
       navigate("/tasks");
@@ -25,29 +26,35 @@ export default function RegisterPage() {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h1>Register</h1>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <input
-        placeholder="Name"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
-      <input
-        placeholder="Email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-      />
-      <input
-        type="password"
-        placeholder="Password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-      />
-      <button type="submit">Register</button>
-      <p>
-        <Link to="/login">Login</Link>
-      </p>
-    </form>
+    <div style={{ maxWidth: 400, margin: "80px auto" }}>
+      <h1 style={{ textAlign: "center", marginBottom: 32 }}>Register</h1>
+      <div className="card">
+        <form onSubmit={handleSubmit}>
+          {error && <p className="error-msg">{error}</p>}
+          <div className="form-group">
+            <label>Organization name</label>
+            <input placeholder="Acme Corp" value={orgName} onChange={(e) => setOrgName(e.target.value)} required />
+          </div>
+          <div className="form-group">
+            <label>Your name</label>
+            <input placeholder="Alice" value={name} onChange={(e) => setName(e.target.value)} required />
+          </div>
+          <div className="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="alice@acme.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </div>
+          <div className="form-group">
+            <label>Password</label>
+            <input type="password" placeholder="Min 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </div>
+          <div className="form-actions">
+            <button className="btn-primary" type="submit" style={{ width: "100%" }}>Create Account</button>
+          </div>
+          <p style={{ textAlign: "center", marginTop: 16, fontSize: 14 }}>
+            <Link to="/login">Already have an account?</Link>
+          </p>
+        </form>
+      </div>
+    </div>
   );
 }

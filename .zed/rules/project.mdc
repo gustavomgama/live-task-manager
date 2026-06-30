@@ -29,11 +29,14 @@ Rails **8.1.3** **API-only**, PostgreSQL, ActionCable, Sidekiq + Redis, React **
 - TaskChannel streams per-org, TaskBroadcastable concern broadcasts on create/update/destroy
 - JWT auth on WebSocket connect via token query param
 
-### Frontend (~50% implemented)
-- React 19 + Vite, react-router-dom v7 routing
+### Frontend (~80% implemented)
+- React 19 + Vite, react-router-dom v7 routing, sidebar layout
 - API client with auto-refresh on 401
 - Auth context with login/register pages
-- Task CRUD pages (list, create/edit form, detail view)
+- Task CRUD pages (list with filtering, create/edit form, detail view)
+- Real-time ActionCable subscription (live task updates)
+- Profile page (edit profile, change password)
+- Organization page (info, members list)
 - Zustand planned for advanced state management
 
 ## Invariants
