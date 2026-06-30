@@ -24,30 +24,16 @@ Multi-tenant real-time collaborative task manager (SaaS). Built with Rails 8.1.3
 ### Setup
 
 ```bash
-# 1. Install Ruby dependencies
+# 1. Install dependencies
 bundle install
-
-# 2. Install frontend dependencies
 cd frontend && npm install && cd ..
+cp .env.example .env   # edit JWT_SECRET in .env
 
-# 3. Set environment variables
-cp .env.example .env
-# Edit .env to set JWT_SECRET to a random string
+# 2. Set up database
+bin/rails db:create db:migrate db:seed
 
-# 4. Create and migrate database
-bin/rails db:create db:migrate
-
-# 5. Seed sample data (2 orgs, 3 users, 8 tasks)
-bin/rails db:seed
-
-# 6. Start Sidekiq (in a separate terminal)
-bundle exec sidekiq
-
-# 7. Start Rails server
-bin/rails server -b 0.0.0.0
-
-# 8. Start frontend (in a separate terminal)
-cd frontend && npm run dev
+# 3. Start everything (Rails + Sidekiq + Vite)
+bin/dev
 ```
 
 The API runs at `http://localhost:3000/api/v1` and the frontend at `http://localhost:5173`.
@@ -63,16 +49,8 @@ The API runs at `http://localhost:3000/api/v1` and the frontend at `http://local
 ## Quick start (Docker)
 
 ```bash
-# 1. Start all services
 docker compose up -d
-
-# 2. Create and migrate database
-docker compose exec web bin/rails db:create db:migrate
-
-# 3. Seed sample data
-docker compose exec web bin/rails db:seed
-
-# 4. Start frontend (host machine — Docker is backend only)
+docker compose exec web bin/rails db:create db:migrate db:seed
 cd frontend && npm install && npm run dev
 ```
 
@@ -93,6 +71,14 @@ bin/rspec spec/requests/api/v1/tasks_spec.rb
 # Run frontend lint and build checks
 cd frontend && npm run lint && npm run build
 ```
+
+## Running the app
+
+```bash
+bin/dev
+```
+
+Starts all 3 processes in one terminal: Rails (port 3000), Sidekiq (background jobs), and Vite (port 5173). Uses a `Procfile.dev` with the `foreman` gem. Logs are prefixed by service name. Press `Ctrl+C` to stop all.
 
 ## Project structure
 
