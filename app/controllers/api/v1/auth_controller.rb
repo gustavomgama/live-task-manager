@@ -58,7 +58,8 @@ module Api
       end
 
       def logout
-        Auth::LogoutService.new.call(refresh_token_raw: params[:refresh_token])
+        digest = Digest::SHA256.hexdigest(params[:refresh_token])
+        RefreshToken.find_by(token_digest: digest)&.update!(revoked_at: Time.current)
         render json: { message: "Logged out" }
       end
     end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-class TaskChannel < ApplicationCable::Channel
+class TaskChannel < ActionCable::Channel::Base
   def subscribed
     return reject if current_user.nil?
 

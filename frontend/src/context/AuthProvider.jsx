@@ -12,7 +12,7 @@ export function AuthProvider({ children }) {
       return null;
     }
   });
-  const [loading] = useState(false);
+  const loading = false;
 
   return (
     <AuthContext.Provider value={{ user, setUser, loading }}>
