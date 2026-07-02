@@ -79,9 +79,19 @@ Real-time collaborative task manager, **multi-tenant SaaS** (in development).
 - Frontend state management (Zustand)
 - K8s manifests
 
+## Skills — always use everything available
+
+Every task **must** load and apply every relevant skill at full power before any response or action:
+
+- **Superpowers (using-superpowers):** always loaded first. The skill invocation rule is absolute — check before any action, including clarifying questions.
+- **Ponytail:** ultra level by default. YAGNI extremist — deletion before addition. Challenge every requirement. Mark simplifications with `# ponytail:`.
+- **All other skills** (brainstorming, systematic-debugging, tdd, verification, etc.): check every time. "There is a 1% chance a skill applies" → load it. Not negotiable.
+- **Locally installed skills** in `.opencode/` and globally installed skills are both in scope.
+
 ## Where to look
 
 - **Conventions, stack, and collaboration mode:** `.zed/rules/main.mdc`
 - **Doc URLs to add under @Docs:** `.zed/rules/docs.mdc`
 - **Product invariants (short):** `.zed/rules/project.mdc`
+- **Skills mandate (this file):** Skills section above — read and obey every turn
 - **Chat workflows (slash commands):** `.zed/commands/` — type `/` and choose **`start-project`** or **`continue-project`** for session bootstrap prompts

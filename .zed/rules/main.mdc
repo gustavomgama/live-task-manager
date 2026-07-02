@@ -96,6 +96,16 @@ These rules override conflicting older habits (e.g. withholding paste-ready step
 - Commit messages follow Conventional Commits: `feat:`, `fix:`, `chore:`, `test:`, `docs:`.
 - Never commit `.env`, `config/master.key`, or `config/credentials.yml.enc`.
 
+## Skills & tools — always use everything available
+
+Every task **must** load and apply every relevant skill at full power before any response or action. This is non-negotiable.
+
+- **using-superpowers:** load first, always. The skill's "1% chance → load it" rule is absolute — check before any action, including clarifying questions or exploring the codebase.
+- **Ponytail:** ultra level by default. YAGNI extremist. Deletion before addition. Challenge every requirement. Mark deferred simplifications with `# ponytail:`. See `.zed/CONTEXT.md` for full mandate.
+- **Every other skill** (brainstorming, systematic-debugging, tdd, verification-before-completion, writing-plans, receiving-code-review, requesting-code-review, ponytail-*): check for relevance before every task. If any skill might apply, load it. The cost of loading is zero; the cost of missing it is rework.
+- **Scope:** locally installed skills (`.opencode/`) and globally installed skills (system-level node_modules, ~/.cache/opencode) are both in scope.
+- **Follow skill workflows exactly.** If a skill has a checklist, create a todo per item. If it requires a specific output format, use it.
+
 ## When uncertain
 - **You choose:** prefer explicit, boring defaults and existing repo patterns.
 - Prefer the approach with **clearer tests** when otherwise equivalent.
