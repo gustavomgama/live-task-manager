@@ -103,20 +103,24 @@ A **multi-tenant real-time collaborative task manager** built as a portfolio-gra
 ├── frontend/
 │   └── src/
 │       ├── components/
-│       │   └── ProtectedRoute.jsx      # Auth gate — redirects to /login if unauthenticated
+│       │   ├── Layout.jsx               # Sidebar layout with nav
+│       │   └── ProtectedRoute.jsx       # Auth gate — redirects to /login if unauthenticated
 │       ├── context/
 │       │   ├── AuthContext.js           # React context object for auth state
 │       │   ├── AuthProvider.jsx         # Provider — initializes user from JWT payload
 │       │   └── useAuth.js               # Hook wrapping useContext(AuthContext)
 │       ├── lib/
 │       │   ├── api.js                   # HTTP client with auto-refresh on 401
+│       │   ├── organization.js          # Org profile + members API methods
 │       │   └── tasks.js                 # Task CRUD API methods
 │       ├── pages/
 │       │   ├── LoginPage.jsx
 │       │   ├── RegisterPage.jsx
 │       │   ├── TaskListPage.jsx
 │       │   ├── TaskFormPage.jsx         # Create/edit form with all task fields
-│       │   └── TaskDetailPage.jsx       # Single task view with edit/delete
+│       │   ├── TaskDetailPage.jsx       # Single task view with edit/delete
+│       │   ├── ProfilePage.jsx          # Edit profile + change password
+│       │   └── OrganizationPage.jsx     # Org info + members list
 │       ├── App.jsx
 │       ├── App.css
 │       ├── main.jsx
@@ -427,6 +431,7 @@ Uses a **singular resource** route (no `:id` parameter) because the API always o
    c. Revoke the descendant token too (attacker and legitimate user both locked out)
 6. Return 401
 ```
+*Note: reuse detection (step 5-6) is not yet implemented in `RefreshService` — only rotation without cascade revocation is active.*
 
 ---
 
@@ -620,6 +625,8 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 | Task list page | Implemented | Fetches and displays tasks with links |
 | Task create/edit page | Implemented | `TaskFormPage` — shared form for create (/tasks/new) and edit (/tasks/:id/edit) |
 | Task detail page | Implemented | `TaskDetailPage` — single task view with edit/delete |
+| Profile page | Implemented | `ProfilePage` — edit name/email + change password |
+| Organization page | Implemented | `OrganizationPage` — org info + members list |
 | Protected routes | Implemented | `ProtectedRoute` component redirects to /login if unauthenticated |
 | State management | Not implemented | Zustand planned |
 
@@ -646,6 +653,8 @@ All services return `ApplicationService::Result` struct with `success?`, `data`,
 | /tasks/new | TaskFormPage (create mode) | Yes |
 | /tasks/:id | TaskDetailPage | Yes |
 | /tasks/:id/edit | TaskFormPage (edit mode) | Yes |
+| /profile | ProfilePage | Yes |
+| /organization | OrganizationPage | Yes |
 | * (catch-all) | Redirect to /tasks | — |
 
 ---
