@@ -4,8 +4,10 @@ import { api, setTokens } from "../lib/api";
 import { useAuth } from "../context/useAuth";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => localStorage.getItem("remembered_email") || "");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() => !!localStorage.getItem("remembered_email"));
   const [error, setError] = useState("");
   const { setUser } = useAuth();
   const navigate = useNavigate();
@@ -16,6 +18,13 @@ export default function LoginPage() {
     try {
       const data = await api.post("/auth/login", { email, password });
       setTokens(data.access_token, data.refresh_token);
+      if (rememberMe) {
+        localStorage.setItem("remembered_email", email);
+        localStorage.setItem("remember_expires_at", Date.now() + 7 * 24 * 60 * 60 * 1000);
+      } else {
+        localStorage.removeItem("remembered_email");
+        localStorage.removeItem("remember_expires_at");
+      }
       setUser({ id: data.user.id, email: data.user.email, name: data.user.name });
       navigate("/tasks");
     } catch (err) {
@@ -31,12 +40,19 @@ export default function LoginPage() {
           {error && <p className="error-msg">{error}</p>}
           <div className="form-group">
             <label>Email</label>
-            <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <input placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="form-group">
             <label>Password</label>
-            <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <div className="password-wrapper">
+              <input type={showPassword ? "text" : "password"} placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <button type="button" className="password-toggle" onClick={() => setShowPassword(!showPassword)}>{showPassword ? "Hide" : "Show"}</button>
+            </div>
           </div>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 14, marginBottom: 12, cursor: "pointer" }}>
+            <input type="checkbox" style={{ width: 10 }} checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} />
+            Remember me (1 week)
+          </label>
           <div className="form-actions">
             <button className="btn-primary" type="submit" style={{ width: "100%" }}>Login</button>
           </div>

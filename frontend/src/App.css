@@ -122,6 +122,29 @@
   margin-bottom: 4px;
 }
 
+.password-wrapper {
+  position: relative;
+}
+.password-wrapper input {
+  padding-right: 40px;
+}
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-m);
+  padding: 4px;
+  line-height: 1;
+}
+.password-toggle:hover {
+  color: var(--text-h);
+}
+
 input, textarea, select {
   width: 100%;
   padding: 8px 12px;

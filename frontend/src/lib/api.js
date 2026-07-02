@@ -17,13 +17,19 @@ function clearTokens() {
 }
 
 async function request(path, options = {}) {
+  const expiresAt = localStorage.getItem("remember_expires_at");
+  if (expiresAt && Date.now() > Number(expiresAt)) {
+    clearTokens();
+    localStorage.removeItem("remember_expires_at");
+  }
   const { access } = getTokens();
   const headers = { "Content-Type": "application/json", ...options.headers };
   if (access) headers["Authorization"] = `Bearer ${access}`;
 
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
 
-  if (res.status === 401 && options._retry !== true) {
+  const isPublic = path === "/auth/login" || path === "/auth/register";
+  if (res.status === 401 && !isPublic && options._retry !== true) {
     const { refresh } = getTokens();
     if (refresh) {
       const refreshRes = await fetch(`${API_BASE}/auth/refresh`, {
