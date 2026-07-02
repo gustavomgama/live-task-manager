@@ -4,6 +4,8 @@ Audits the entire codebase against `.zed/CONTEXT.md`, `.zed/rules/main.mdc`, `.z
 
 **Run this whenever the project feels out of sync with the context files.**
 
+**Skills mandate:** Before any action, check and load every relevant skill at full power. See `.zed/CONTEXT.md` (Skills section) and `.zed/rules/main.mdc` (Skills & tools section) for the non-negotiable rules. Use `ponytail-audit` as part of step 1's over-engineering scan.
+
 ## Workflow
 
 1. **Collect facts from the codebase.** Grep the following directories and extract a truth table:
