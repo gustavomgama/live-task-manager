@@ -52,7 +52,9 @@ Rails.application.routes.draw do
         get :members, on: :member
       end
 
-      resources :tasks
+      resources :tasks do
+        resources :comments, only: [ :index, :create ]
+      end
     end
   end
 end

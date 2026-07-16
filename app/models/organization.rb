@@ -18,6 +18,7 @@
 class Organization < ApplicationRecord
   has_many :users, dependent: :destroy
   has_many :tasks, dependent: :destroy
+  has_many :comments, dependent: :destroy
 
   validates :name, :slug, presence: true, uniqueness: true
 end

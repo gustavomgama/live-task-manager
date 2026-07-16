@@ -38,6 +38,7 @@ class Task < ApplicationRecord
   belongs_to :organization
   belongs_to :author, class_name: "User"
   belongs_to :assigned_to, class_name: "User", optional: true
+  has_many :comments, dependent: :destroy
 
   enum :status, { pending: 0, in_progress: 1, done: 2, archived: 3 }
   enum :priority, { low: 0, medium: 1, high: 2, urgent: 3 }

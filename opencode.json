@@ -1,4 +1,5 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "plugin": ["~/.cache/opencode/node_modules/superpowers", "@dietrichgebert/ponytail"]
+  "plugin": ["~/.cache/opencode/node_modules/superpowers", "@dietrichgebert/ponytail"],
+  "instructions": [".zed", "AGENTS.md"]
 }

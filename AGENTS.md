@@ -66,3 +66,7 @@ bin/bundler-audit    # Gem vulnerability scan
 ## Not yet implemented
 
 - Role/permission system, background jobs (task reminders), Stripe integration, K8s manifests
+- Password reset flow
+- Rate limiting (login/refresh endpoints via Rack::Attack)
+- Task comments / activity log
+- Email notifications (task assigned, status changes)

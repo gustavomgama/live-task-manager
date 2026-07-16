@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { fetchTask, destroyTask } from "../lib/tasks";
+import { fetchComments, createComment } from "../lib/comments";
+import { getTokens } from "../lib/api";
 
 const STATUS_BADGE = {
   pending: "badge-pending",
@@ -20,6 +22,8 @@ export default function TaskDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [task, setTask] = useState(null);
+  const [comments, setComments] = useState([]);
+  const [newComment, setNewComment] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -28,11 +32,43 @@ export default function TaskDetailPage() {
       .catch(() => navigate("/tasks"));
   }, [id, navigate]);
 
-  async function handleDelete() {
-    if (!confirm("Delete this task?")) return;
+  useEffect(() => {
+    fetchComments(id).then((data) => setComments(data.data || []));
+  }, [id]);
+
+  useEffect(() => {
+    const { access } = getTokens();
+    if (!access) return;
+    const ws = new WebSocket(`ws://localhost:3000/cable?token=${access}`);
+    ws.onopen = () => {
+      ws.send(JSON.stringify({
+        command: "subscribe",
+        identifier: JSON.stringify({ channel: "TaskChannel" }),
+      }));
+    };
+    ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(event.data);
+        if (msg.type === "confirm_subscription") return;
+        if (msg.message && msg.message.type === "comment_created") {
+          setComments((prev) => [msg.message.data, ...prev]);
+        }
+      } catch { /* ignore */ }
+    };
+    const ping = setInterval(() => {
+      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ command: "ping" }));
+    }, 30000);
+    return () => { clearInterval(ping); ws.close(); };
+  }, [id]);
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!newComment.trim()) return;
     try {
-      await destroyTask(id);
-      navigate("/tasks");
+      await createComment(id, newComment);
+      setNewComment("");
+      const data = await fetchComments(id);
+      setComments(data.data || []);
     } catch (err) {
       setError(err.message);
     }
@@ -78,6 +114,31 @@ export default function TaskDetailPage() {
           <p style={{ whiteSpace: "pre-wrap", margin: 0 }}>{a.description}</p>
         </div>
       )}
+
+      <div className="card">
+        <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Comments</h3>
+        <form onSubmit={handleSubmit} style={{ display: "flex", gap: 8, marginBottom: 12 }}>
+          <input
+            value={newComment}
+            onChange={(e) => setNewComment(e.target.value)}
+            placeholder="Add a comment..."
+            style={{ flex: 1 }}
+          />
+          <button className="btn-primary" type="submit" disabled={!newComment.trim()}>Send</button>
+        </form>
+        {comments.length === 0 && <p style={{ color: "var(--text)", fontSize: 14 }}>No comments yet.</p>}
+        {comments.map((c) => (
+          <div key={c.id} style={{ padding: "8px 0", borderTop: "1px solid var(--border)" }}>
+            <p style={{ margin: 0 }}>{c.attributes.content}</p>
+            <small style={{ color: "var(--text)", opacity: 0.7 }}>
+              {c.relationships?.author?.data?.id
+                ? `User #${c.relationships.author.data.id}`
+                : "Unknown"}{" "}
+              &middot; {new Date(c.attributes.created_at).toLocaleString()}
+            </small>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

@@ -2,6 +2,21 @@
 
 require "rails_helper"
 
+# == Schema Information
+#
+# Table name: organizations
+#
+#  id         :bigint           not null, primary key
+#  name       :string
+#  slug       :string
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
+# Indexes
+#
+#  index_organizations_on_name  (name) UNIQUE
+#  index_organizations_on_slug  (slug) UNIQUE
+#
 RSpec.describe OrganizationSerializer do
   let(:organization) { create(:organization) }
   let(:serializer) { described_class.new(organization) }

@@ -27,6 +27,7 @@ class User < ApplicationRecord
   belongs_to :organization
   has_secure_password
   has_many :refresh_tokens, dependent: :destroy
+  has_many :comments, foreign_key: :author_id, dependent: :destroy
 
   validates :email, presence: true, uniqueness: true
   validates :name, presence: true

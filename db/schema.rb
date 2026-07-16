@@ -10,9 +10,22 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_01_230019) do
+ActiveRecord::Schema[8.1].define(version: 2026_07_16_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "comments", force: :cascade do |t|
+    t.bigint "author_id", null: false
+    t.text "content", null: false
+    t.datetime "created_at", null: false
+    t.bigint "organization_id", null: false
+    t.bigint "task_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_comments_on_author_id"
+    t.index ["created_at"], name: "index_comments_on_created_at"
+    t.index ["organization_id"], name: "index_comments_on_organization_id"
+    t.index ["task_id"], name: "index_comments_on_task_id"
+  end
 
   create_table "organizations", force: :cascade do |t|
     t.datetime "created_at", null: false
@@ -67,6 +80,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_01_230019) do
     t.index ["organization_id"], name: "index_users_on_organization_id"
   end
 
+  add_foreign_key "comments", "organizations"
+  add_foreign_key "comments", "tasks"
+  add_foreign_key "comments", "users", column: "author_id"
   add_foreign_key "refresh_tokens", "users"
   add_foreign_key "tasks", "organizations"
   add_foreign_key "tasks", "users", column: "assigned_to_id"
