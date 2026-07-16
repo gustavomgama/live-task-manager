@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+
+STAGED_RB=$(git diff --cached --name-only --diff-filter=ACM -- '*.rb')
+
+if [ -n "$STAGED_RB" ]; then
+  echo "$STAGED_RB" | xargs bin/rubocop --force-exclusion
+fi
