@@ -2,27 +2,6 @@
 
 require "rails_helper"
 
-# == Schema Information
-#
-# Table name: users
-#
-#  id              :bigint           not null, primary key
-#  email           :string           not null
-#  name            :string
-#  password_digest :string
-#  created_at      :datetime         not null
-#  updated_at      :datetime         not null
-#  organization_id :bigint           not null
-#
-# Indexes
-#
-#  index_users_on_email            (email) UNIQUE
-#  index_users_on_organization_id  (organization_id)
-#
-# Foreign Keys
-#
-#  fk_rails_...  (organization_id => organizations.id)
-#
 RSpec.describe User, type: :model do
   subject(:user) { build(:user) }
 
@@ -47,9 +26,5 @@ RSpec.describe User, type: :model do
       user.save!
       expect(user.authenticate("wrong")).to be_falsey
     end
-  end
-
-  describe "factory" do
-    it { is_expected.to be_valid }
   end
 end

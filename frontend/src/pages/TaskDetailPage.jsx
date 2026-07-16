@@ -1,22 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { fetchTask, destroyTask } from "../lib/tasks";
 import { fetchComments, createComment } from "../lib/comments";
-import { getTokens } from "../lib/api";
-
-const STATUS_BADGE = {
-  pending: "badge-pending",
-  in_progress: "badge-in_progress",
-  done: "badge-done",
-  archived: "badge-archived",
-};
-
-const PRIORITY_BADGE = {
-  low: "badge-low",
-  medium: "badge-medium",
-  high: "badge-high",
-  urgent: "badge-urgent",
-};
+import { STATUS_BADGE, PRIORITY_BADGE } from "../lib/badges";
+import { useTaskChannel } from "../hooks/useTaskChannel";
 
 export default function TaskDetailPage() {
   const { id } = useParams();
@@ -36,30 +23,9 @@ export default function TaskDetailPage() {
     fetchComments(id).then((data) => setComments(data.data || []));
   }, [id]);
 
-  useEffect(() => {
-    const { access } = getTokens();
-    if (!access) return;
-    const ws = new WebSocket(`ws://localhost:3000/cable?token=${access}`);
-    ws.onopen = () => {
-      ws.send(JSON.stringify({
-        command: "subscribe",
-        identifier: JSON.stringify({ channel: "TaskChannel" }),
-      }));
-    };
-    ws.onmessage = (event) => {
-      try {
-        const msg = JSON.parse(event.data);
-        if (msg.type === "confirm_subscription") return;
-        if (msg.message && msg.message.type === "comment_created") {
-          setComments((prev) => [msg.message.data, ...prev]);
-        }
-      } catch { /* ignore */ }
-    };
-    const ping = setInterval(() => {
-      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ command: "ping" }));
-    }, 30000);
-    return () => { clearInterval(ping); ws.close(); };
-  }, [id]);
+  useTaskChannel(useCallback((msg) => {
+    if (msg.type === "comment_created") setComments((prev) => [msg.data, ...prev]);
+  }, []));
 
   async function handleDelete() {
     if (!confirm("Delete this task?")) return;

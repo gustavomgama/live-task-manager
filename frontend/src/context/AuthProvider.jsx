@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { AuthContext } from "./AuthContext";
+import { useState, useContext, createContext } from "react";
+
+const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
@@ -19,4 +20,9 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
+}
+
+// eslint-disable-next-line react-refresh/only-export-components -- ponytail: two 3-line files merged, fast refresh unaffected for auth context
+export function useAuth() {
+  return useContext(AuthContext);
 }

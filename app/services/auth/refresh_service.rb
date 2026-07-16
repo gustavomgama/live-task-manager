@@ -8,27 +8,10 @@ module Auth
       return failure("Invalid and/or expired refresh token") unless stored
 
       stored.update!(revoked_at: Time.current)
-
       user = User.unscoped.find(stored.user_id)
-      jwt = JwtService.new
-      access = jwt.encode_access_token(user)
-      refresh = jwt.encode_refresh_token
+      tokens = issue_tokens(user, parent_digest: digest)
 
-      user.refresh_tokens.create!(
-        token_digest: refresh.data[:digest],
-        expires_at: refresh.data[:expires_at],
-        parent_digest: digest
-      )
-
-      Current.organization = user.organization
-      Current.user = user
-
-      success(
-        user:,
-        organization: user.organization,
-        access_token: access.data[:token],
-        refresh_token: refresh.data[:raw]
-      )
+      success(user:, organization: user.organization, **tokens)
     end
   end
 end

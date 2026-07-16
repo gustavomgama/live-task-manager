@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../lib/api";
-import { useAuth } from "../context/useAuth";
+import { useAuth } from "../context/AuthProvider";
 
 export default function ProfilePage() {
   const { user, setUser } = useAuth();

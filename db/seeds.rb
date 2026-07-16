@@ -46,7 +46,6 @@ tasks_data.each do |attrs|
     task.priority = attrs[:priority]
     task.author = attrs[:author]
     task.assigned_to = attrs[:assigned_to]
-    task.organization = acme
     task.due_date = attrs[:due_date]
   end
 end
@@ -64,7 +63,6 @@ globex_tasks.each do |attrs|
     task.priority = attrs[:priority]
     task.author = attrs[:author]
     task.assigned_to = attrs[:assigned_to]
-    task.organization = globex
   end
 end
 

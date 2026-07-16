@@ -37,16 +37,6 @@ services:
     command: bundle exec sidekiq
     ports: []
 
-  cable:
-    <<: *rails_base
-    command: bin/rails server -b 0.0.0.0 -p 3001
-    ports:
-      - "3001:3001"
-    environment:
-      DATABASE_URL: postgres://postgres:postgres@db:5432/live_task_manager_development
-      REDIS_URL: redis://redis:6379/0
-      RAILS_ENV: development
-      PORT: 3001
 
 volumes:
   postgres_data:

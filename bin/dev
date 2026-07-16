@@ -11,8 +11,4 @@ if ! echo "PING" | nc -w1 localhost 6379 2>/dev/null | grep -q "+PONG"; then
   fi
 fi
 
-if ! gem list foreman -i > /dev/null 2>&1; then
-  gem install foreman
-fi
-
 foreman start -f Procfile.dev "$@"

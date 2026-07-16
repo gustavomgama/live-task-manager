@@ -15,45 +15,20 @@ module Api
           password: params[:password]
         )
 
-        if result.success?
-          render json: {
-            user: { id: result.data[:user].id, name: result.data[:user].name, email: result.data[:user].email },
-            organization: { id: result.data[:organization].id, name: result.data[:organization].name },
-            access_token: result.data[:access_token],
-            refresh_token: result.data[:refresh_token]
-          }, status: :created
-        else
-          render json: { error: result.error }, status: :unprocessable_content
-        end
+        result.success? ? auth_success(result, status: :created) : error_response(result, :unprocessable_content)
       end
 
       def login
-        result = Auth::LoginService.new.call(
-          email: params[:email],
-          password: params[:password]
-        )
-
-        if result.success?
-          render json: {
-            user: { id: result.data[:user].id, name: result.data[:user].name, email: result.data[:user].email },
-            organization: { id: result.data[:organization].id, name: result.data[:organization].name },
-            access_token: result.data[:access_token],
-            refresh_token: result.data[:refresh_token]
-          }
-        else
-          render json: { error: result.error }, status: :unauthorized
-        end
+        result = Auth::LoginService.new.call(email: params[:email], password: params[:password])
+        result.success? ? auth_success(result) : error_response(result, :unauthorized)
       end
 
       def refresh
         result = Auth::RefreshService.new.call(refresh_token_raw: params[:refresh_token])
         if result.success?
-          render json: {
-            access_token: result.data[:access_token],
-            refresh_token: result.data[:refresh_token]
-          }
+          render json: result.data.slice(:access_token, :refresh_token)
         else
-          render json: { error: result.error }, status: :unauthorized
+          error_response(result, :unauthorized)
         end
       end
 
@@ -61,6 +36,21 @@ module Api
         digest = Digest::SHA256.hexdigest(params[:refresh_token])
         RefreshToken.find_by(token_digest: digest)&.update!(revoked_at: Time.current)
         render json: { message: "Logged out" }
+      end
+
+      private
+
+      def auth_success(result, status: :ok)
+        render json: {
+          user: result.data[:user].slice(:id, :name, :email),
+          organization: result.data[:organization].slice(:id, :name),
+          access_token: result.data[:access_token],
+          refresh_token: result.data[:refresh_token]
+        }, status:
+      end
+
+      def error_response(result, status)
+        render json: { error: result.error }, status:
       end
     end
   end

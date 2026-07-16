@@ -1,65 +1,22 @@
 import { useEffect, useState, useCallback } from "react";
-import { api, getTokens } from "../lib/api";
 import { Link } from "react-router-dom";
-
-const STATUS_BADGE = {
-  pending: "badge-pending",
-  in_progress: "badge-in_progress",
-  done: "badge-done",
-  archived: "badge-archived",
-};
-
-const PRIORITY_BADGE = {
-  low: "badge-low",
-  medium: "badge-medium",
-  high: "badge-high",
-  urgent: "badge-urgent",
-};
-
-function queryString(params) {
-  const q = Object.fromEntries(
-    Object.entries(params).filter(([, v]) => v != null && v !== "")
-  );
-  const s = new URLSearchParams(q).toString();
-  return s ? `?${s}` : "";
-}
+import { fetchTasks } from "../lib/tasks";
+import { STATUS_BADGE, PRIORITY_BADGE } from "../lib/badges";
+import { useTaskChannel } from "../hooks/useTaskChannel";
 
 export default function TaskListPage() {
   const [tasks, setTasks] = useState([]);
   const [filter, setFilter] = useState({ status: "", priority: "", q: "" });
 
   const loadTasks = useCallback((f) => {
-    api.get(`/tasks${queryString(f)}`).then((data) => {
-      setTasks(data.data || []);
-    });
+    fetchTasks(f).then((data) => setTasks(data.data || []));
   }, []);
 
   useEffect(() => {
     loadTasks(filter);
   }, [filter, loadTasks]);
 
-  useEffect(() => {
-    const { access } = getTokens();
-    if (!access) return;
-    const ws = new WebSocket(`ws://localhost:3000/cable?token=${access}`);
-    ws.onopen = () => {
-      ws.send(JSON.stringify({
-        command: "subscribe",
-        identifier: JSON.stringify({ channel: "TaskChannel" }),
-      }));
-    };
-    ws.onmessage = (event) => {
-      try {
-        const msg = JSON.parse(event.data);
-        if (msg.type === "confirm_subscription") return;
-        if (msg.message) loadTasks(filter);
-      } catch { /* ignore */ }
-    };
-    const ping = setInterval(() => {
-      if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ command: "ping" }));
-    }, 30000);
-    return () => { clearInterval(ping); ws.close(); };
-  }, [filter, loadTasks]);
+  useTaskChannel(useCallback(() => loadTasks(filter), [filter, loadTasks]));
 
   function setFilterField(field, value) {
     setFilter((prev) => ({ ...prev, [field]: value }));
