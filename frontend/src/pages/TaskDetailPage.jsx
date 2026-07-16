@@ -61,6 +61,16 @@ export default function TaskDetailPage() {
     return () => { clearInterval(ping); ws.close(); };
   }, [id]);
 
+  async function handleDelete() {
+    if (!confirm("Delete this task?")) return;
+    try {
+      await destroyTask(id);
+      navigate("/tasks");
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     if (!newComment.trim()) return;
